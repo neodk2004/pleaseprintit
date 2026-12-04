@@ -40,12 +40,26 @@ T = {
          "Pour cela, l'envoi d'e-mails doit être configuré dans le fichier .env."),
     # --- Bambuddy ---
     "Bambuddy (optional)": ("Bambuddy (optional)", "Bambuddy (facultatif)"),
-    "Filamente und Farben aus deinem Bambuddy übernehmen. Der API-Schlüssel braucht nur das Recht „Read Status“, er wird verschlüsselt gespeichert und nie wieder angezeigt. Der Knopf zum Übernehmen steht unter „Filamente“.":
-        ("Import filaments and colours from your Bambuddy. The API key only needs the “Read Status” permission, it is stored encrypted and never shown again. The import button is under “Filaments”.",
-         "Importe les filaments et les couleurs depuis ton Bambuddy. La clé API n'a besoin que du droit « Read Status », elle est enregistrée chiffrée et n'est plus jamais affichée. Le bouton d'import se trouve sous « Filaments »."),
+    "Filamente, Farben und Preise aus Bambuddy übernehmen. Der API-Schlüssel braucht nur das Recht „Read Status“. Er wird verschlüsselt gespeichert. Die Synchronisierung stellst du unter „Filamente“ ein.":
+        ("Import filaments, colours and prices from Bambuddy. The API key only needs “Read Status” permission and is stored encrypted. Configure sync under “Filaments”.",
+         "Importe les filaments, les couleurs et les prix depuis Bambuddy. La clé API, enregistrée chiffrée, nécessite seulement le droit « Read Status ». Configure la synchronisation sous « Filaments »."),
     "Adresse von Bambuddy": ("Bambuddy address", "Adresse de Bambuddy"),
     "API-Schlüssel": ("API key", "Clé API"),
-    "Aus Bambuddy übernehmen": ("Import from Bambuddy", "Importer depuis Bambuddy"),
+    "Jetzt synchronisieren": ("Sync now", "Synchroniser maintenant"),
+    "Synchronisieren alle": ("Sync every", "Synchroniser toutes les"),
+    "Minuten (0 = aus)": ("minutes (0 = off)", "minutes (0 = désactivé)"),
+    "Preis pro Sorte": ("Price per material", "Prix par matériau"),
+    "Höchster Spulenpreis pro kg": ("Highest spool price per kg", "Prix par kg le plus élevé"),
+    "Median der Spulenpreise pro kg": ("Median spool price per kg", "Prix médian par kg"),
+    "Manuelle Preise bleiben erhalten.": ("Manually entered prices are kept.", "Les prix saisis manuellement sont conservés."),
+    "Niedriger Bestand": ("Low stock", "Stock faible"),
+    "{n} nicht verfügbare Farben ausgeblendet.":
+        ("{n} unavailable colours hidden.", "{n} couleurs indisponibles masquées."),
+    "{n} Preise aktualisiert.": ("{n} prices updated.", "{n} prix mis à jour."),
+    "Letzte Bambuddy-Synchronisierung fehlgeschlagen.": ("Last Bambuddy sync failed.", "Échec de la dernière synchronisation Bambuddy."),
+    "Synchronisierung läuft bereits oder die Verbindung wurde geändert.":
+        ("A sync is already running or the connection changed.",
+         "Une synchronisation est en cours ou la connexion a changé."),
     "Abruf von Bambuddy fehlgeschlagen:": ("Could not read from Bambuddy:", "Impossible de lire Bambuddy :"),
     "Aus Bambuddy übernommen: {n} neue Farben.": ("Imported from Bambuddy: {n} new colours.", "Importé depuis Bambuddy : {n} nouvelles couleurs."),
     "Übersprungen (unbekannte Sorte oder keine Farbe):": ("Skipped (unknown type or no colour):", "Ignoré (type inconnu ou sans couleur) :"),
@@ -82,6 +96,8 @@ T = {
     "Interne Notiz": ("Internal note", "Note interne"),
     # --- Warteschlange, Nochmal drucken, Foto ---
     "Platz {n} in der Warteschlange": ("Position {n} in the queue", "Position {n} dans la file d'attente"),
+    "Die gewählte Filamentfarbe ist nicht mehr verfügbar.":
+        ("The selected filament colour is no longer available.", "La couleur de filament sélectionnée n’est plus disponible."),
     "Nochmal drucken": ("Print again", "Imprimer à nouveau"),
     "Foto vom fertigen Druck": ("Photo of the finished print", "Photo de l'impression terminée"),
     "Foto ersetzen": ("Replace photo", "Remplacer la photo"),
@@ -469,7 +485,9 @@ T = {
     "Terminal: Monospace, Grün, eckig": ("Terminal: monospace, green, square", "Terminal : monospace, vert, angulaire"),
     "Zeitung: Serifen, Linien, Rot": ("Newspaper: serifs, rules, red", "Journal : empattements, filets, rouge"),
     "Pop: dicke Rahmen, harte Schatten, Pink": ("Pop: thick borders, hard shadows, pink", "Pop : bordures épaisses, ombres dures, rose"),
-    "Für Preise, Guthaben und Mails. Es wird nichts umgerechnet, nur das Kürzel ändert sich.": ("For prices, credit and emails. Nothing is converted, only the label changes.", "Pour les prix, le crédit et les e-mails. Rien n’est converti, seul le sigle change."),
+    "Für Preise, Guthaben und Mails. Gespeicherte Auftragsbeträge und manuelle Preise werden nicht umgerechnet. Bambuddy-Preise werden beim nächsten Abgleich neu übernommen.":
+        ("For prices, credit and emails. Saved order amounts and manual prices keep their numeric values. Bambuddy prices refresh on the next sync.",
+         "Pour les prix, le crédit et les e-mails. Les montants enregistrés et les prix manuels restent identiques. Les prix Bambuddy sont actualisés à la prochaine synchronisation."),
     "Bitte den Preis als Zahl eingeben, z. B. 12,50.": ("Please enter the price as a number, e.g. 12.50.", "Saisissez le prix sous forme de nombre, p. ex. 12,50."),
     "Auf diesen Preis lässt sich gerade nicht antworten. Lade die Seite neu, vielleicht hat sich schon etwas geändert.": ("This price can’t be answered right now. Reload the page, something may have changed.", "Impossible de répondre à ce prix pour le moment. Rechargez la page, quelque chose a peut-être changé."),
     "Bitte den Betrag als Zahl eingeben, z. B. 10 oder -5.": ("Please enter the amount as a number, e.g. 10 or -5.", "Saisissez le montant sous forme de nombre, p. ex. 10 ou -5."),
