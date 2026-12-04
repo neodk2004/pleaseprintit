@@ -920,16 +920,213 @@ assert ben.post("/settings/bambuddy/import").status_code == 403
 assert admin.post("/settings/bambuddy", data={"bambuddy_url": "file:///etc"}).status_code == 400
 assert admin.post("/settings/bambuddy", data={"bambuddy_url": "http://bambu.lan:8000/", "bambuddy_key": "k123"}).status_code == 302
 assert "k123" not in str(sql("SELECT value FROM settings")), "Schlüssel nur verschlüsselt"
-spools = [{"material": "PETG", "subtype": "Basic", "color_name": "Testrot", "rgba": "FF0000FF"},
+assert admin.post(f"/settings/filaments/{pid}/price", data={"density": "1.27"}).status_code == 302
+spools = [{"material": "PETG", "subtype": "Basic", "color_name": "Testrot", "rgba": "FF0000FF", "cost_per_kg": 23},
+          {"material": "PETG", "color_name": "Testrot", "rgba": "FF0000FF", "cost_per_kg": 41},
+          {"material": "PETG", "cost_per_kg": "unbekannt"},
+          {"material": "PETG", "cost_per_kg": float("inf")},
+          {"material": "PETG", "cost_per_kg": True},
+          {"material": "PETG", "cost_per_kg": 100, "archived_at": "2026-01-01"},
           {"material": "PLA", "subtype": "Matte", "color_name": "Testblau", "rgba": "0000FFFF"},
+          {"material": "PC", "cost_per_kg": 1260},
           {"material": "Holz", "color_name": "Eiche", "rgba": "AA8800FF"},
           {"material": "PLA", "color_name": "Alt", "rgba": "000000FF", "archived_at": "2026-01-01"}]
+assert not sql("SELECT id FROM filaments WHERE name = 'PC'")
 seen = []
+real_fetch_spools = A.fetch_spools
 A.fetch_spools = lambda url, key: seen.append((url, key)) or spools
+A.fetch_bambuddy_settings = lambda *_: ("EUR", 20)
 page = admin.post("/settings/bambuddy/import").data.decode()
 assert seen == [("http://bambu.lan:8000", "k123")] and "2 neue Farben" in page and "Holz Eiche" in page
 assert "0 neue Farben" in admin.post("/settings/bambuddy/import").data.decode()
+fid, price = sql("SELECT id, price_kg FROM filaments WHERE name = 'PETG'")[0]
+assert price == 41, price
+assert sql("SELECT price_kg FROM filaments WHERE name = 'PC'")[0][0] == 1260
+sync_path = "/settings/bambuddy/sync-settings"
+assert ben.post(sync_path, data={"minutes": "1", "price_rule": "median"}).status_code == 403
+assert admin.post(sync_path, data={"minutes": "-1", "price_rule": "highest"}).status_code == 400
+assert admin.post(sync_path, data={"minutes": "1.5", "price_rule": "highest"}).status_code == 400
+assert admin.post(sync_path, data={"minutes": "1", "price_rule": "cheapest"}).status_code == 400
+assert A.sync_bambuddy(scheduled=True) is None and len(seen) == 2
+assert admin.post(sync_path, data={"minutes": "1", "price_rule": "median"}).status_code == 302
+page = admin.get("/settings?tab=filamente", headers={"Accept-Language": "en"}).data.decode()
+assert "Sync now" in page and 'value="median" selected' in page
+assert "Manually entered prices are kept." in page and 'name="convert_currency"' not in page
+assert A.sync_bambuddy(scheduled=True) is None and len(seen) == 2  # Handabruf zählt für den Takt
+
+def next_sync():
+    with A.db() as con:
+        A.put_setting(con, "bambuddy_last_attempt", 0)
+
+next_sync()
+A.sync_bambuddy(scheduled=True)
+assert len(seen) == 3 and sql("SELECT price_kg FROM filaments WHERE id = ?", fid)[0][0] == 32
+assert A.sync_bambuddy(scheduled=True) is None and len(seen) == 3
+assert admin.post(f"/settings/filaments/{fid}/price", data={"price_kg": "32", "original_price_kg": "32", "density": "1.29"}).status_code == 302
+spools[1]["cost_per_kg"] = 45
+assert admin.post("/settings/bambuddy/import").status_code == 200
+assert sql("SELECT price_kg FROM filaments WHERE id = ?", fid)[0][0] == 34
+assert admin.post(f"/settings/filaments/{fid}/price",
+                  data={"price_kg": "32", "original_price_kg": "32.0", "density": "1.30"}).status_code == 302
+assert sql("SELECT price_kg, density FROM filaments WHERE id = ?", fid)[0] == (34, 1.30)
+assert admin.post(f"/settings/filaments/{fid}/price", data={"price_kg": "30", "original_price_kg": "34", "density": "1.29"}).status_code == 302
+assert admin.post("/settings/bambuddy/import").status_code == 200
+assert sql("SELECT price_kg FROM filaments WHERE id = ?", fid)[0][0] == 30
+
+def failed_fetch(*_args):
+    raise OSError("Verbindung fehlgeschlagen")
+
+A.fetch_spools = failed_fetch
+assert admin.post("/settings/bambuddy/import").status_code == 502
+assert "Letzte Bambuddy-Synchronisierung fehlgeschlagen." in admin.get("/settings?tab=filamente").data.decode()
+assert sql("SELECT price_kg FROM filaments WHERE id = ?", fid)[0][0] == 30
+
+def changed_connection(*_args):
+    assert A.sync_bambuddy() is None  # paralleler Abruf läuft bereits
+    assert admin.post("/settings/bambuddy", data={"bambuddy_url": "http://other.lan"}).status_code == 302
+    return [{"material": "ASA", "color_name": "Veraltet", "rgba": "123456FF", "cost_per_kg": 100}]
+
+A.fetch_spools = changed_connection
+assert admin.post("/settings/bambuddy/import").status_code == 409
+assert not sql("SELECT name FROM colors WHERE name = 'Veraltet'")
 assert sql("SELECT f.name, c.hex FROM colors c JOIN filaments f ON f.id = c.filament_id WHERE c.name LIKE 'Test%' ORDER BY c.name") \
     and [tuple(r) for r in sql("SELECT f.name, c.hex FROM colors c JOIN filaments f ON f.id = c.filament_id "
                                "WHERE c.name LIKE 'Test%' ORDER BY c.name")] == [("PLA Matt", "#0000ff"), ("PETG", "#ff0000")]
+# Bambuddy-Währung übernehmen und nur importierte Preise umrechnen.
+sql("UPDATE filaments SET bambuddy_price_currency = NULL WHERE name = 'PC'")
+assert admin.post("/settings/currency", data={"currency": "PLN"}).status_code == 302
+assert sql("SELECT price_kg, bambuddy_price_currency FROM filaments WHERE name = 'PC'")[0] == (1260, "EUR")
+with A.db() as con:
+    assert A.estimate(con, {"volume": 100, "filament": "PC", "qty": 1})[1] is None
+assert 'value="PLN" selected' in admin.get("/settings?tab=werkstatt").data.decode()
+assert admin.post(sync_path, data={"minutes": "0", "price_rule": "median"}).status_code == 302
+A.fetch_spools = lambda *_: [
+    {"material": "HIPS", "cost_per_kg": 3.06},
+    {"material": "TPU", "cost_per_kg": 10},
+    {"material": "TPU", "cost_per_kg": 15},
+    {"material": "PETG", "cost_per_kg": 99},
+]
+A.fetch_bambuddy_settings = lambda *_: ("USD", 20)
+pairs = []
+A.fetch_exchange_rate = lambda source, target, _hour: pairs.append((source, target)) or 3.75
+assert admin.post("/settings/bambuddy/import").status_code == 200
+assert pairs == [("USD", "PLN")]
+assert sql("SELECT price_kg FROM filaments WHERE name = 'HIPS'")[0][0] == 11.48
+assert sql("SELECT price_kg FROM filaments WHERE name = 'TPU'")[0][0] == 46.88
+assert sql("SELECT price_kg FROM filaments WHERE name = 'PETG'")[0][0] == 30
+
+saved_spools = A.fetch_spools
+A.fetch_spools = lambda *_: [{"material": "TPU", "color_name": "Zu teuer", "rgba": "123456FF", "cost_per_kg": 500000}]
+assert admin.post("/settings/bambuddy/import").status_code == 502
+assert sql("SELECT price_kg FROM filaments WHERE name = 'TPU'")[0][0] == 46.88
+assert not sql("SELECT name FROM colors WHERE name = 'Zu teuer'")
+A.fetch_spools = saved_spools
+
+with A.app.test_request_context("/settings"):
+    with A.db() as con:
+        assert A.estimate(con, {"volume": 100, "filament": "TPU", "qty": 1})[1] is not None
+    assert admin.post("/settings/currency", data={"currency": "EUR"}).status_code == 302
+    assert A.cur_code() == "PLN"
+
+with A.db() as con:
+    assert A.estimate(con, {"volume": 100, "filament": "TPU", "qty": 1})[1] is None
+    assert A.estimate(con, {"volume": 100, "filament": "PETG", "qty": 1})[1] is not None
+
+def exchange_offline(*_):
+    raise OSError("Wechselkurs nicht erreichbar")
+
+A.fetch_exchange_rate = exchange_offline
+assert admin.post("/settings/bambuddy/import").status_code == 502
+assert sql("SELECT price_kg FROM filaments WHERE name = 'TPU'")[0][0] == 46.88
+A.fetch_bambuddy_settings = lambda *_: ("EUR", 20)
+assert admin.post("/settings/bambuddy/import").status_code == 200
+assert sql("SELECT price_kg FROM filaments WHERE name = 'TPU'")[0][0] == 12.5
+# Fehlende importierte Farben ausblenden, vorhandene manuelle Farben behalten.
+pc_id = sql("SELECT id FROM filaments WHERE name = 'PC'")[0][0]
+assert admin.post(f"/settings/filaments/{pc_id}/colors", data={"name": "Lokal", "hex": "#123456"}).status_code == 302
+inventory = [
+    {"material": "PC", "color_name": "Reserve", "rgba": "AABBCCFF", "label_weight": 1000, "weight_used": 910, "low_stock_threshold_pct": 5},
+    {"material": "PC", "color_name": "Reserve", "rgba": "AABBCCFF", "label_weight": 1000, "weight_used": 800},
+    {"material": "PC", "color_name": "Fast leer", "rgba": "AADDBBFF", "label_weight": 1000, "weight_used": 990,
+     "low_stock_threshold_pct": 5},
+    {"material": "PC", "color_name": "Verschwindet", "rgba": "BBAADDFF", "label_weight": 1000, "weight_used": 100},
+    {"material": "PC", "color_name": "Lokal", "rgba": "123456FF", "label_weight": 1000, "weight_used": 995},
+]
+A.fetch_spools = lambda *_: inventory
+assert admin.post("/settings/bambuddy/import").status_code == 200
+color_ids = dict(sql("SELECT name, id FROM colors WHERE filament_id = ?", pc_id))
+assert {"Reserve", "Fast leer", "Verschwindet", "Lokal"} <= color_ids.keys()
+stocks = dict(sql("SELECT name, bambuddy_stock FROM colors WHERE filament_id = ?", pc_id))
+assert stocks["Reserve"] == "available", stocks  # Genau der Grenzwert zählt nicht als niedrig.
+assert stocks["Lokal"] == "low"
+inventory[0]["low_stock_threshold_pct"] = 10
+inventory[1]["weight_used"] = 810
+inventory[2]["weight_used"] = 1000
+inventory[3]["archived_at"] = "2026-12-04"
+inventory.pop()
+page = admin.post("/settings/bambuddy/import").data.decode()
+assert "Fast leer" not in page and "Verschwindet" not in page and "Lokal" in page
+assert "2 nicht verfügbare Farben ausgeblendet" in page and page.count("Niedriger Bestand") == 1
+assert sql("SELECT bambuddy_stock FROM colors WHERE id = ?", color_ids["Reserve"])[0][0] == "low"
+assert sql("SELECT bambuddy_stock FROM colors WHERE id = ?", color_ids["Lokal"])[0][0] is None
+picker = ben.get("/new")
+assert picker.status_code == 200
+picker_html = picker.data.decode()
+assert picker_html.count('class="chip-stock-label"') == 1
+assert 'class="chip-low-stock"' in picker_html and "Reserve" in picker_html
+assert "Fast leer" not in picker_html and "Lokal" in picker_html
+with A.db() as con:
+    assert A.parse_choice(con, f"c:{color_ids['Fast leer']}") is None
+    assert A.parse_choice(con, f"c:{color_ids['Lokal']}") is not None
+inventory[2]["weight_used"] = 0
+assert admin.post("/settings/bambuddy/import").status_code == 200
+with A.db() as con:
+    assert A.parse_choice(con, f"c:{color_ids['Fast leer']}") is not None
+
+saved_preview = A.preview
+saved_store_model = A.store_model
+choice = f"c:{color_ids['Fast leer']}"
+
+def deplete_color():
+    inventory[2]["weight_used"] = 1000
+    assert admin.post("/settings/bambuddy/import").status_code == 200
+
+def slow_preview(*args):
+    deplete_color()
+    return {"error": None, "title": None, "site": None, "image": None}
+
+A.preview = slow_preview
+r = admin.post("/orders", data={"url": "http://127.0.0.1/stock-race", "choice": choice})
+assert r.status_code == 400 and "nicht mehr verfügbar" in r.data.decode()
+A.preview = saved_preview
+
+inventory[2]["weight_used"] = 0
+assert admin.post("/settings/bambuddy/import").status_code == 200
+
+def slow_store(f):
+    model = saved_store_model(f)
+    deplete_color()
+    return model
+
+A.store_model = slow_store
+files_before = set(os.listdir(A.MODELS))
+r = admin.post("/orders", data={"model": (io.BytesIO(STL), "stock-race.stl"), "choice": choice})
+assert r.status_code == 400 and "nicht mehr verfügbar" in r.data.decode()
+assert set(os.listdir(A.MODELS)) == files_before
+A.store_model = saved_store_model
+
+sql("INSERT INTO links (title, url, status, filament, color, color_hex) VALUES (?, ?, ?, ?, ?, ?)",
+    "Lagerbestand-Druck", "http://127.0.0.1/stock-repeat", "gedruckt", "PC", "Fast leer", "#aaddbb")
+printed_stock_id = sql("SELECT id FROM links WHERE title = 'Lagerbestand-Druck'")[0][0]
+assert "Fast leer" in admin.get(f"/entry/{printed_stock_id}").data.decode()
+assert admin.post(f"/entry/{printed_stock_id}/repeat").status_code == 400
+inventory[2]["weight_used"] = 0
+assert admin.post("/settings/bambuddy/import").status_code == 200
+assert admin.post(f"/entry/{printed_stock_id}/repeat").status_code == 302
+
+A.fetch_spools = real_fetch_spools
+for malformed in ([{}], [{"material": None}], [{"material": "PC", "color_name": []}]):
+    A.fetch_bambuddy = lambda *_, payload=malformed: payload
+    assert admin.post("/settings/bambuddy/import").status_code == 502
+    assert sql("SELECT bambuddy_stock FROM colors WHERE id = ?", color_ids["Fast leer"])[0][0] == "available"
 print("OK")

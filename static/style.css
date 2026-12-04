@@ -233,7 +233,7 @@ label,.label-t{display:block;font-weight:600;font-size:.9rem;margin:0 0 .35rem}
 /* ---------- 8. Neuer Auftrag ---------- */
 .steps{display:grid;gap:var(--s4)}
 .step-h{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s4)}
-.step-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font:600 .8rem var(--font-mono)}
+.step-n{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font:600 .8rem var(--font-mono)}
 .drop{display:grid;place-items:center;text-align:center;gap:var(--s2);padding:var(--s6) var(--s4);border:1.5px dashed var(--line-strong);
   border-radius:var(--r);background:var(--surface-2);color:var(--ink-2);cursor:pointer;transition:all var(--t) var(--ease)}
 .drop:hover,.drop.over{border-color:var(--signal);background:var(--signal-soft);color:var(--ink)}
@@ -336,6 +336,7 @@ button:disabled,.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .ok-msg{background:var(--gedruckt-bg);color:var(--gedruckt)}
 .card + .card,.card + details,details + details{margin-top:var(--s4)}
 .card h3{margin-bottom:var(--s2)}
+.step-h h3{margin:0}
 .order-title{overflow:hidden;text-overflow:ellipsis}
 .order .meta span{min-width:0;overflow-wrap:anywhere}
 
@@ -406,6 +407,13 @@ form.status .segmented button{width:100%}
 .filament-head b{font:600 1.05rem var(--font-display)}
 .chips{list-style:none;padding:0;margin:var(--s3) 0;display:flex;flex-wrap:wrap;gap:var(--s2)}
 .chips .chip{padding:.3rem .4rem .3rem .65rem}
+.chips:has(.chip-low-stock){margin-top:var(--s4);row-gap:var(--s3)}
+.picker:has(.chip-low-stock){padding-top:var(--s2);row-gap:var(--s3)}
+.chip-low-stock,.pick > .chip-low-stock{position:relative;min-inline-size:8rem;justify-content:center;border-color:var(--geplant)}
+.pick input:checked + .chip-low-stock{border-color:var(--geplant)}
+.chip-stock-label{position:absolute;inset-block-start:0;inset-inline-start:50%;transform:translate(-50%,-55%);
+  padding-inline:.25rem;background:var(--surface);color:var(--geplant);font-size:.6875rem;font-weight:650;line-height:1.2;white-space:nowrap;
+  pointer-events:none}
 .chips form{display:inline;margin:0}
 .chips .btn-link{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:1rem;line-height:1}
 .chips .btn-link:hover{background:var(--abgelehnt-bg)}

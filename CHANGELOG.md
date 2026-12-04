@@ -6,6 +6,11 @@ Alle wichtigen Änderungen an PleasePrintit. Versionen folgen [Semantic Versioni
 
 ## [Unreleased]
 
+### Neu
+- **Bambuddy-Synchronisierung:** Unter Einstellungen → Filamente sofort synchronisieren oder ein Intervall in Minuten einstellen (0 = aus). Je Sorte wird der höchste Kilopreis der Spulen (Standard) oder der Median übernommen. Manuelle Preise bleiben erhalten.
+- **Umrechnung von Bambuddy-Preisen:** Bei unterschiedlichen Währungen rechnet die Synchronisierung importierte Preise automatisch mit Frankfurter-Referenzkursen um.
+- **Bambuddy-Bestand:** Der Abgleich blendet importierte Farben ohne Vorrat aus, zeigt sie bei Nachschub wieder an und markiert niedrigen Bestand in den Einstellungen und im Auftragsformular anhand der Bambuddy-Grenzwerte.
+
 ## [1.9.0] – 2026-12-04
 
 ### Neu
