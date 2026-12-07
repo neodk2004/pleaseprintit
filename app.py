@@ -1045,6 +1045,7 @@ def index():
         scope = (f"COALESCE(archived, '') {'!=' if arch else '='} ''", ()) if g.admin else ("user_id = ?", (g.user["id"],))
         counts = dict(con.execute(f"SELECT status, COUNT(*) FROM links WHERE {scope[0]} GROUP BY status",
                                   scope[1]).fetchall())
+    schedule_makerworld_fill()
     return render_template("list.html", entries=entries, people=people, f=f, costs=costs, counts=counts, arch=arch,
                            pays=pays)
 
@@ -1121,7 +1122,7 @@ def save_link_order(url, title, extra, upload=None):
     p = preview(url, creds)
     if p["error"]:
         app.logger.warning("Vorschau für %s: %s", url, p["error"])
-    # eigenes Bild des Einsenders hat Vorrang (Seiten wie MakerWorld sperren den Abruf)
+    # eigenes Bild des Einsenders hat Vorrang (wenn der Abruf keins liefert)
     data = upload.read(MAX_IMAGE + 1) if upload else b""
     if data and image_ext(data) and len(data) <= MAX_IMAGE:
         p["image"] = (data, image_ext(data))
@@ -1221,8 +1222,71 @@ def friendly_error(err):
     return render_template("error.html", text=text, code=err.code), err.code
 
 
+FILL_MAKERWORLD = threading.Lock()
+
+
+def fill_makerworld_images(rows=None):
+    """Fehlende MakerWorld-Bilder nachholen. Der Titel, den der Freund eingegeben hat, bleibt.
+    rows: Liste (id, url); ohne Argument aus der Datenbank. Wirft nicht."""
+    try:
+        with app.app_context():
+            g.admin = True   # save_image liest den Auftrag über get_entry, das sonst nur im Request gilt
+            if rows is None:
+                with db() as con:
+                    rows = [(r["id"], r["url"]) for r in con.execute(
+                        "SELECT id, url FROM links WHERE COALESCE(image, '') = '' AND url LIKE '%makerworld.com%/models/%'")]
+            for link_id, url in rows:
+                try:
+                    _store_makerworld_image(link_id, url)
+                except OSError:
+                    app.logger.exception("Vorschau für Auftrag %s", link_id)
+    except Exception:
+        app.logger.exception("MakerWorld-Vorschau nachholen")
+
+
+def _store_makerworld_image(link_id, url):
+    p = preview(url, {})
+    if p["error"]:
+        app.logger.warning("Vorschau für %s: %s", url, p["error"])
+    if not p["image"]:
+        return
+    with WRITE:
+        with db() as con:
+            cur = con.execute("SELECT image, site FROM links WHERE id = ?", (link_id,)).fetchone()
+            if not cur or cur["image"]:
+                return   # zwischenzeitlich selbst hochgeladen
+            save_image(con, link_id, *p["image"])
+            if p["site"] and not cur["site"]:
+                con.execute("UPDATE links SET site = ? WHERE id = ?", (p["site"], link_id))
+
+
+def schedule_makerworld_fill():
+    """Startet das Nachholen, ohne die Seite warten zu lassen. Nur ein Lauf gleichzeitig."""
+    if not FILL_MAKERWORLD.acquire(blocking=False):
+        return
+    try:
+        with db() as con:
+            rows = [(r["id"], r["url"]) for r in con.execute(
+                "SELECT id, url FROM links WHERE COALESCE(image, '') = '' AND url LIKE '%makerworld.com%/models/%'")]
+    except Exception:
+        FILL_MAKERWORLD.release()
+        raise
+    if not rows:
+        FILL_MAKERWORLD.release()
+        return
+
+    def run():
+        try:
+            fill_makerworld_images(rows)
+        finally:
+            FILL_MAKERWORLD.release()
+
+    threading.Thread(target=run, daemon=True).start()
+
+
 @app.get("/entry/<int:link_id>")
 def entry(link_id):
+    schedule_makerworld_fill()
     with db() as con:
         e = get_entry(con, link_id)
         parts = parts_of(con, link_id)

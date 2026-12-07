@@ -6,6 +6,9 @@ All notable changes to PleasePrintit. Versions follow [Semantic Versioning](http
 
 ## [Unreleased]
 
+### Fixed
+- **MakerWorld preview images:** The model page itself cannot be fetched. Title and image now come from the model API, with no access token. For requests already submitted without an image, the app fetches it the next time the queue is opened; titles a friend entered stay as they are.
+
 ## [1.13.0] – 2026-12-06
 
 Combines all releases of this day (1.12.0 to 1.13.0).

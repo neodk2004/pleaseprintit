@@ -6,6 +6,9 @@ Alle wichtigen Änderungen an PleasePrintit. Versionen folgen [Semantic Versioni
 
 ## [Unreleased]
 
+### Behoben
+- **Vorschaubilder von MakerWorld:** Die Modellseite selbst lässt sich nicht abrufen. Titel und Bild kommen jetzt über die Modell-Schnittstelle, ohne Zugang. Bei schon eingereichten Aufträgen ohne Bild holt die App es beim nächsten Öffnen der Warteschlange nach; Titel, die ein Freund selbst eingetragen hat, bleiben.
+
 ## [1.13.0] – 2026-12-06
 
 Fasst alle Veröffentlichungen dieses Tages zusammen (1.12.0 bis 1.13.0).
