@@ -6,6 +6,17 @@ Alle wichtigen Änderungen an PleasePrintit. Versionen folgen [Semantic Versioni
 
 ## [Unreleased]
 
+### Neu
+- **Creality K2 über Moonraker:** Unter Einstellungen → Drucker trägst du die Adresse des Druckers ein (am K2 Port 4408). Die Warteschlange zeigt, ob er erreichbar ist und was gerade läuft. Bei einem angenommenen Auftrag schickst du das in Creality Print geslicte G-code an den Drucker und startest es. Der Auftragsstatus bleibt dabei auf „geplant“.
+- **CFS-Fach beim Start:** Beim Senden wählst du das Fach (1A–1D) oder den Spulenhalter. Enthält das G-code mehrere Farben, kommt je Farbe ein Fach. Die Zuordnung gilt nur für diesen Druck.
+- **Bild von der K2-Kamera:** Ist die JPEG-Adresse von go2rtc eingetragen, speichert die App ein Standbild, sobald der Drucker den gesendeten Job als fertig meldet. Der Auftrag bleibt „geplant“. Das Bild sieht der Auftraggeber im Auftrag, und es geht mit der Mail „Gedruckt“ mit. Solange genau diese Datei druckt, sehen Werkstatt und Auftraggeber ein Livebild.
+- **Zeitraffer vom Drucker:** Meldet der Drucker den gesendeten Auftrag als fertig, holt die App die passende MP4 und zeigt sie im Auftrag. Werkstatt und Auftraggeber können sie abspielen. Die Mail „Gedruckt“ bleibt beim Standbild.
+
+### Behoben
+- **CFS-Fach nach dem Senden:** Nach dem Start stand wieder Fach 1A. Die zuletzt gesendete Zuordnung bleibt am Auftrag und ist beim nächsten Senden vorausgewählt.
+- **CFS-Fach nach der Dateiauswahl:** Nach dem Einlesen des G-codes war die Fachauswahl weg. Die Kopie der Vorlage behielt die Kennung der versteckten Liste und wurde mit ausgeblendet.
+- **CFS-Fach bleibt, wie du es wählst:** Beim Einlesen einer großen G-code-Datei hat die Seite die Fachwahl nachträglich auf die Farbe im G-code gesetzt. Ein gewähltes 1D wurde so wieder zu 1A, und der Drucker hat Fach A genommen. Eine Wahl, die du selbst triffst, bleibt jetzt stehen.
+
 ## [1.13.0] – 2026-12-06
 
 Fasst alle Veröffentlichungen dieses Tages zusammen (1.12.0 bis 1.13.0).

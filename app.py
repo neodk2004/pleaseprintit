@@ -32,8 +32,11 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import backup
+import camera
+import creality
 import i18n
 import mail
+import moonraker
 import ntfy
 from models import MAX_MODEL, embedded_thumbnail, fits, model_kind, volume_cm3
 from preview import MAX_IMAGE, image_ext, preview, shrink
@@ -126,10 +129,14 @@ def db():
                      ("color_hex", "TEXT"), ("dims", "TEXT"), ("reason", "TEXT"), ("volume", "REAL"),
                      ("qty", "INTEGER NOT NULL DEFAULT 1"), ("successor", "INTEGER"), ("archived", "TEXT"),
                      ("note", "TEXT"), ("photo", "TEXT"), ("price", "REAL"), ("paid", "INTEGER NOT NULL DEFAULT 0"),
-                     ("deal", "TEXT"), ("tracking", "TEXT"), ("print_minutes", "INTEGER")):
-        # note: interne Notiz; photo: Bild vom fertigen Druck; price: festgehaltener Preis in €, NULL = wird berechnet
+                     ("deal", "TEXT"), ("tracking", "TEXT"), ("print_file", "TEXT"), ("print_minutes", "INTEGER"),
+                     ("video", "TEXT"), ("print_slots", "TEXT")):
+        # note: interne Notiz; photo: Bild vom fertigen Druck; video: Zeitraffer-MP4; print_slots: zuletzt gesendete CFS-Fächer
+        # price: festgehaltener Preis in €, NULL = wird berechnet
         # paid: 1 = bezahlt (Haken der Werkstatt oder vom Guthaben abgebucht)
         # tracking: Sendungsnummer oder Verfolgungs-Link, wird mit der Mail „Unterwegs“ verschickt
+        # print_file: Dateiname des zuletzt an den Drucker gesendeten G-codes
+        # print_minutes: überschriebene Druckzeit in Minuten für die Kostenschätzung
         # deal: Preis aushandeln – 'offer' = Angebot der Werkstatt, 'counter' = Gegenvorschlag des Freundes, 'agreed' = angenommen
         if col not in cols:
             con.execute(f"ALTER TABLE links ADD COLUMN {col} {typ}")
@@ -612,8 +619,9 @@ def kind(row):
     return row["file"].rsplit(".", 1)[1] if row["file"] else None
 
 
-def limit_error(con, new_bytes=0):
-    """Fehlertext, wenn ein Freund sein Kontingent überschreitet, sonst None."""
+def limit_error(con, new_bytes=0, slots=True):
+    """Fehlertext, wenn ein Freund sein Kontingent überschreitet, sonst None.
+    slots=False beim Ändern: der Auftrag zählt schon, nur zusätzlicher Speicherplatz zählt."""
     if g.admin:
         return None
     uid = g.user["id"]
@@ -621,7 +629,7 @@ def limit_error(con, new_bytes=0):
         "SELECT SUM(status IN ('neu', 'geplant')), COALESCE(SUM(size), 0) FROM links WHERE user_id = ?",
         (uid,)).fetchone()
     limit = int(setting(con, "max_open", MAX_OPEN)) or MAX_OPEN   # 0/leer = Standard
-    if (open_count or 0) >= limit:
+    if slots and (open_count or 0) >= limit:
         return _("Du hast schon {n} offene Aufträge. Warte, bis welche gedruckt sind.", n=limit)
     if used + new_bytes > MAX_STORAGE:
         return _("Dein Speicherplatz ({mb} MB) ist voll.", mb=MAX_STORAGE // 1024 // 1024)
@@ -640,6 +648,7 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 ADMIN_ONLY = {"save_previews", "save_currency", "save_cost_estimate", "save_print_time", "save_look", "set_status", "attach_model", "price_parts", "delete_part", "users", "create_invite", "toggle_user", "settings", "save_bed",
               "add_filament", "delete_filament", "add_color", "delete_color", "save_filament_price",
               "save_legal", "create_reset", "archive", "stats_page", "save_tip", "save_slicers", "save_notify", "save_ntfy", "test_ntfy",
+              "save_printer", "test_printer", "start_print",
               "save_bambuddy", "save_bambuddy_sync", "import_bambuddy", "save_spoolman", "save_spoolman_sync", "import_spoolman", "download_backup", "restore_backup", "save_note", "save_photo", "set_price", "set_paid", "toggle_prepay", "add_credit", "save_pay"}
 # Ablehnungsgründe: kurz für die Werkstatt (wird gespeichert) → ausformuliert für den Freund (Seite + Mail)
 REASONS = {
@@ -692,6 +701,21 @@ class in_lang:
 
     def __exit__(self, *exc):
         g.lang = self.old
+
+
+def saved_slot(e, tool):
+    """Zuletzt gesendetes Fach für dieses Werkzeug, sonst leer."""
+    raw = e["print_slots"] if e else ""
+    for part in (raw or "").split(","):
+        key, _, slot = part.partition("=")
+        if key == str(tool) and slot:
+            return slot
+    return ""
+
+
+def slot_text(chosen):
+    """{1: '1D', 2: 'ext'} → '1=1D,2=ext'."""
+    return ",".join(f"{tool}={chosen[tool]}" for tool in sorted(chosen))
 
 
 def status_label(s):
@@ -797,7 +821,7 @@ def load_user():
 # eingelöst oder abgebucht werden. SLOW wartet auf fremde Server und sperrt selbst nur beim Speichern.
 # ponytail: ein Schloss für alles, gilt nur in EINEM Prozess (nie --workers > 1); feiner sperren, falls es je staut.
 WRITE = threading.RLock()
-SLOW = {"create_order", "test_mail", "test_ntfy", "import_bambuddy", "import_spoolman"}
+SLOW = {"create_order", "test_mail", "test_ntfy", "import_bambuddy", "import_spoolman", "test_printer", "start_print"}
 
 
 @app.teardown_request
@@ -900,7 +924,7 @@ def helpers():
             "mail_look": {**MAIL_LOOK[design], "shop": shop_name or "PleasePrintit"}, **{"domain": domain, "kind": kind, "statuses": STATUSES, "fmt_dims": fmt_dims, "reasons": REASONS,
             "reason_text": reason_text, "reason_short": reason_short, "_": _, "status_label": status_label,
             "color_name": color_name, "num": num, "dec": dec, "money": money, "PRINTED": PRINTED, "cur": cur, "cur_code": cur_code, "currencies": CURRENCIES, "languages": i18n.LANGS,
-            "js_texts": lambda: i18n.js_texts(g.lang),
+            "js_texts": lambda: i18n.js_texts(g.lang), "saved_slot": saved_slot,
             "year": time.localtime().tm_year, "public": public, "max_qty": MAX_QTY}}
 
 
@@ -1045,8 +1069,11 @@ def index():
         scope = (f"COALESCE(archived, '') {'!=' if arch else '='} ''", ()) if g.admin else ("user_id = ?", (g.user["id"],))
         counts = dict(con.execute(f"SELECT status, COUNT(*) FROM links WHERE {scope[0]} GROUP BY status",
                                   scope[1]).fetchall())
+        printer_url = text_setting(con, "printer_url") if g.admin and not arch else ""
+        printer_key = secret_state(con, "MOONRAKER_API_KEY")[0] if printer_url else ""
+    machine = moonraker.cached_status(printer_url, printer_key) if printer_url else {"configured": False}
     return render_template("list.html", entries=entries, people=people, f=f, costs=costs, counts=counts, arch=arch,
-                           pays=pays)
+                           pays=pays, machine=machine)
 
 
 @app.post("/archive")
@@ -1195,6 +1222,22 @@ def save_file_order(files, sizes, title, extra):
     return redirect(url_for("entry", link_id=link_id))
 
 
+def read_upload_image(upload):
+    """Hochgeladenes Vorschaubild oder None, wenn keins oder ein ungültiges dabei ist."""
+    data = upload.read(MAX_IMAGE + 1) if upload and upload.filename else b""
+    ext = image_ext(data) if data and len(data) <= MAX_IMAGE else None
+    return (data, ext) if ext else None
+
+
+def fetch_preview(url):
+    with db() as con:
+        creds = preview_creds(con)
+    p = preview(url, creds)
+    if p["error"]:
+        app.logger.warning("Vorschau für %s: %s", url, p["error"])
+    return p
+
+
 @app.errorhandler(413)
 def too_large(_err):
     return new_page(_("Die Datei ist zu groß (max. 100 MB)."), 413)
@@ -1223,6 +1266,7 @@ def friendly_error(err):
 
 @app.get("/entry/<int:link_id>")
 def entry(link_id):
+    watch_url, watch_key, wanted = "", "", ""
     with db() as con:
         e = get_entry(con, link_id)
         parts = parts_of(con, link_id)
@@ -1235,22 +1279,32 @@ def entry(link_id):
             e, parts = get_entry(con, link_id), parts_of(con, link_id)
         part = pick_part(parts)
         owner = con.execute("SELECT name FROM users WHERE id = ?", (e["user_id"],)).fetchone()
+        printer_url = text_setting(con, "printer_url") if g.admin and e["status"] == "geplant" else ""
+        printer_key = secret_state(con, "MOONRAKER_API_KEY")[0] if printer_url else ""
+        wanted = e["print_file"] or ""
+        watch_url = text_setting(con, "printer_url") if text_setting(con, "camera_url") and wanted else ""
+        watch_key = secret_state(con, "MOONRAKER_API_KEY")[0] if watch_url else ""
+        comments = con.execute("SELECT c.*, u.name FROM comments c LEFT JOIN users u "
+                               "ON u.id = c.user_id WHERE c.link_id = ? ORDER BY c.id", (link_id,)).fetchall()
         cost = estimate(con, e)
         estimate_mode, rates = order_estimate_settings(con)
         shown_cost, print_minutes, waiting_for_time = order_cost_estimate(con, e, cost, estimate_mode, rates)
-        return render_template("detail.html", e=e, place=queue_place(con, e),
-                               can_repeat=owns(e) and e["status"] in PRINTED and repeat_color_available(con, e),
-                               owner=owner["name"] if owner else _("ich"), bed=bed(con),
-                               cost=cost, shown_cost=shown_cost, estimate_mode=estimate_mode,
-                               advanced=rates is not None, waiting_for_time=waiting_for_time,
-                               print_time=print_time_text(print_minutes), print_time_override=print_time_text(e["print_minutes"]),
-                               flow=flow(con, e), options=filament_options(con), pay=pay_info(con, e),
-                               can_resubmit=can_resubmit(e), tip=text_setting(con, "tip_url"),
-                               slicers=slicer_links(con, e, parts) if g.admin else [],
-                               parts=parts, part=part,
-                               comments=con.execute("SELECT c.*, u.name FROM comments c LEFT JOIN users u "
-                                                    "ON u.id = c.user_id WHERE c.link_id = ? ORDER BY c.id",
-                                                    (link_id,)).fetchall())
+        page = dict(e=e, place=queue_place(con, e),
+                    can_repeat=owns(e) and e["status"] in PRINTED and repeat_color_available(con, e),
+                    owner=owner["name"] if owner else _("ich"), bed=bed(con),
+                    cost=cost, shown_cost=shown_cost, estimate_mode=estimate_mode,
+                    advanced=rates is not None, waiting_for_time=waiting_for_time,
+                    print_time=print_time_text(print_minutes), print_time_override=print_time_text(e["print_minutes"]),
+                    flow=flow(con, e), options=filament_options(con), pay=pay_info(con, e),
+                    can_resubmit=can_resubmit(e), tip=text_setting(con, "tip_url"),
+                    slicers=slicer_links(con, e, parts) if g.admin else [],
+                    parts=parts, part=part, comments=comments)
+    page["machine"] = moonraker.cached_status(printer_url, printer_key) if printer_url else {"configured": False}
+    page["cfs"] = creality.cached_slots(urlparse(printer_url).hostname or "") if printer_url else None
+    seen = moonraker.cached_status(watch_url, watch_key) if watch_url else {}
+    page["live"] = bool(seen.get("ok") and seen.get("state") in ("printing", "paused")
+                        and camera.leaf(seen.get("filename")) == wanted)
+    return render_template("detail.html", **page)
 
 
 NO_FILAMENT = "Filament nicht vorrätig"
@@ -1441,31 +1495,33 @@ def friend_address(con, e):
                        "AND email IS NOT NULL", (e["user_id"],)).fetchone()
 
 
-def info_mail(e, to, lang, headline, comment=None, friend=False):
+def info_mail(e, to, lang, headline, comment=None, friend=False, url=None):
     """Kurze Mail zu einem Auftrag; headline() wird erst in der Sprache des Empfängers aufgerufen."""
     title = " ".join(e["title"].split())
     with in_lang(lang):
-        ctx = {"e": e, "headline": headline(), "comment": comment, "url": public("entry", link_id=e["id"]),
+        ctx = {"e": e, "headline": headline(), "comment": comment,
+               "url": url or public("entry", link_id=e["id"]),
                "profile_url": public("profile") if friend else None}
         return build_mail(to, f"#{e['id']:04d} {title}: {ctx['headline']}", render_template("mail_info.txt", **ctx),
                           lambda cid: render_template("mail_info.html", cid=cid, **ctx))
 
 
-def notify_workshop(con, e, headline=None, comment=None):
+def notify_workshop(con, e, headline=None, comment=None, url=None):
     """Mail und/oder ntfy-Nachricht an die Werkstatt, wenn ein Freund etwas einreicht oder schreibt
-    (Adresse und ntfy-Thema in Einstellungen → Werkstatt, beide getrennt pausierbar)."""
+    (Adresse und ntfy-Thema in Einstellungen → Werkstatt, beide getrennt pausierbar).
+    url ersetzt den Auftragslink, z. B. die Warteschlange, wenn der Auftrag gerade gelöscht wird."""
     name = g.user["name"]
     headline = headline or (lambda: _("Neuer Druckwunsch von {name}", name=name))
     lang = text_setting(con, "notify_lang")
     to = text_setting(con, "notify_email")
     if to and mail.configured() and not text_setting(con, "notify_mute"):
-        mail.send(info_mail(e, to, lang, headline, comment))
+        mail.send(info_mail(e, to, lang, headline, comment, url=url))
     topic = text_setting(con, "ntfy_url")
     if topic and not text_setting(con, "ntfy_mute"):
-        ntfy.send(topic, secret_state(con, "NTFY_TOKEN")[0], ntfy_message(e, lang, headline, comment))
+        ntfy.send(topic, secret_state(con, "NTFY_TOKEN")[0], ntfy_message(e, lang, headline, comment, url))
 
 
-def ntfy_message(e, lang, headline, comment=None):
+def ntfy_message(e, lang, headline, comment=None, url=None):
     """Push-Nachricht zu einem Auftrag: Überschrift als Titel, darunter Auftrag und Kommentar oder Filament und Stückzahl.
     Ein Tipp auf die Nachricht öffnet den Auftrag."""
     with in_lang(lang):
@@ -1476,7 +1532,8 @@ def ntfy_message(e, lang, headline, comment=None):
             if e["filament"]:
                 lines.append(f"{_('Filament')}: {e['filament']} · {color_name(e['color'])}")
             lines.append(f"{_('Stückzahl')}: {e['qty'] or 1}")
-        msg = {"title": headline(), "message": "\n".join(lines), "click": public("entry", link_id=e["id"]),
+        msg = {"title": headline(), "message": "\n".join(lines),
+               "click": url or public("entry", link_id=e["id"]),
                "tags": ["speech_balloon" if comment else "printer"]}
     if PUBLIC_URL:   # Symbol lädt die ntfy-App, also nur mit öffentlicher Adresse
         msg["icon"] = PUBLIC_URL + url_for("static", filename="icon-192.png")
@@ -1564,6 +1621,229 @@ def test_ntfy():
         "message": _("Klappt! Hier meldet sich PleasePrintit bei neuen Druckwünschen und Rückfragen."),
         "click": public("index")})
     return settings_page("meldungen", ntfy_ok=not fail, ntfy_err=fail), 502 if fail else 200
+
+
+def store_printer():
+    """Adresse und optionalen API-Schlüssel speichern. Leerer Schlüssel bleibt, „Entfernen“ löscht ihn."""
+    url = request.form.get("printer_url", "").strip()[:300]
+    if url and not moonraker.base_url(url):
+        abort(400, _("Das sieht nicht wie eine Drucker-Adresse aus, z. B. http://192.168.1.50:4408."))
+    cam = request.form.get("camera_url", "").strip()[:300] if "camera_url" in request.form else None
+    if cam and not camera.frame_url(cam):
+        abort(400, _("Das sieht nicht wie eine Kamera-Adresse aus, z. B. http://192.168.1.5:1984/api/frame.jpeg?src=k2."))
+    with db() as con:
+        put_setting(con, "printer_url", moonraker.base_url(url) if url else "")
+        if cam is not None:
+            put_setting(con, "camera_url", camera.frame_url(cam) if cam else "")
+        if request.form.get("clear_printer_key"):
+            put_secret(con, "MOONRAKER_API_KEY", "")
+        elif key := request.form.get("printer_key", "").strip()[:300]:
+            put_secret(con, "MOONRAKER_API_KEY", key)
+        stored = text_setting(con, "printer_url"), secret_state(con, "MOONRAKER_API_KEY")[0]
+    moonraker.forget()
+    return stored
+
+
+def printer_fail(err):
+    if err.code == "offline":
+        return _("Der Drucker ist nicht erreichbar.")
+    if err.code == "bad":
+        return _("Moonraker antwortet nicht verständlich.")
+    if err.code == "busy":
+        return _("Der Drucker druckt schon ({name}).", name=err.detail or "–")
+    return _("Der Drucker hat die Anfrage abgelehnt: {msg}.", msg=err.detail or _("unbekannt"))
+
+
+@app.post("/settings/printer")
+def save_printer():
+    store_printer()
+    return redirect(url_for("settings", tab="drucker") + "#drucker-k2")
+
+
+@app.post("/settings/printer/test")
+def test_printer():
+    """Adresse speichern und sofort prüfen, ob Moonraker antwortet."""
+    url, key = store_printer()
+    base = moonraker.base_url(url)
+    if not base:
+        abort(400, _("Das sieht nicht wie eine Drucker-Adresse aus, z. B. http://192.168.1.50:4408."))
+    try:
+        info = moonraker.check(base, key)
+    except moonraker.PrinterError as err:
+        return settings_page("drucker", printer_err=printer_fail(err)), 502
+    if info["klippy"] not in ("", "ready"):
+        return settings_page("drucker", printer_err=_(
+            "Moonraker antwortet, Klipper ist nicht bereit: {state}.", state=info["klippy"])), 502
+    return settings_page("drucker", printer_ok=True, printer_version=info["version"] or "–")
+
+
+@app.post("/entry/<int:link_id>/print")
+def start_print(link_id):
+    """Geslictes G-code an den K2 schicken. Der Auftragsstatus bleibt unverändert."""
+    f = request.files.get("gcode")
+    name = moonraker.gcode_name(link_id, f.filename if f else "")
+    if not f or not name:
+        abort(400, _("Nur .gcode-Dateien bis 100 MB."))
+    with db() as con:
+        if get_entry(con, link_id)["status"] != "geplant":
+            abort(400, _("Erst annehmen, dann an den Drucker senden."))
+        url, key = text_setting(con, "printer_url"), secret_state(con, "MOONRAKER_API_KEY")[0]
+    base = moonraker.base_url(url)
+    if not base:
+        abort(400, _("Trag zuerst die Adresse des Druckers unter Einstellungen ein."))
+    path = os.path.join(os.path.dirname(DB), "spool-" + secrets.token_hex(8) + ".gcode")
+    try:
+        f.save(path)
+        size = os.path.getsize(path)
+        if not size or size > MAX_MODEL:
+            abort(400, _("Nur .gcode-Dateien bis 100 MB."))
+        with open(path, "rb") as fh:
+            data = fh.read()
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
+    tools = creality.filaments(data)
+    chosen = {tool["extruder"]: (request.form.get(f"slot-{tool['extruder']}") or "").strip() for tool in tools}
+    if any(not slot for slot in chosen.values()):
+        abort(400, _("Wähl für jede Farbe ein CFS-Fach."))
+    external = [slot == "ext" for slot in chosen.values()]
+    if any(external) and not all(external):
+        abort(400, _("Entweder alle Farben aus dem CFS oder alle vom Spulenhalter."))
+    host = urlparse(base).hostname or ""
+    known = {}
+    if not all(external):
+        try:
+            known = {slot["slot"]: slot for slot in creality.slots(host)}
+        except moonraker.PrinterError:
+            abort(400, _("Die CFS-Fächer sind nicht abrufbar."))
+        for slot in chosen.values():
+            if slot not in known:
+                abort(400, _("Dieses CFS-Fach gibt es gerade nicht: {slot}.", slot=slot))
+    try:
+        moonraker.upload(base, key, name, data)
+    except moonraker.PrinterError as err:
+        if err.code == "busy":
+            abort(400, _("Der Drucker druckt schon ({name}).", name=err.detail or "–"))
+        if err.code == "offline":
+            abort(400, _("Der Drucker ist nicht erreichbar."))
+        abort(400, _("Der Drucker hat den Start abgelehnt: {msg}.", msg=err.detail or _("unbekannt")))
+    try:
+        creality.begin(host, moonraker.gcode_root(base, key) + "/" + name, tools, chosen, known)
+    except moonraker.PrinterError as err:
+        abort(400, _("Die Datei liegt auf dem Drucker, der Start mit dem Fach ist fehlgeschlagen: {msg}.",
+                     msg=err.detail or _("unbekannt")))
+    with db() as con:
+        con.execute("UPDATE links SET print_file = ?, print_slots = ? WHERE id = ?",
+                    (name, slot_text(chosen), link_id))
+    return redirect(url_for("entry", link_id=link_id, druck="gestartet"))
+
+
+def _store_once(name, column, filename, data):
+    """Datei ablegen und die Spalte setzen, nur solange sie leer ist. column ist photo oder video."""
+    if column == "photo":
+        select = "SELECT id FROM links WHERE print_file = ? AND (photo IS NULL OR photo = '') ORDER BY id LIMIT 1"
+        update = "UPDATE links SET photo = ? WHERE id = ? AND (photo IS NULL OR photo = '')"
+    else:
+        select = "SELECT id FROM links WHERE print_file = ? AND (video IS NULL OR video = '') ORDER BY id LIMIT 1"
+        update = "UPDATE links SET video = ? WHERE id = ? AND (video IS NULL OR video = '')"
+    with WRITE:
+        with db() as con:
+            row = con.execute(select, (name,)).fetchone()
+            if not row:
+                return
+            path = os.path.join(IMAGES, filename(row["id"]))
+            with open(path, "wb") as out:
+                out.write(data)
+            changed = con.execute(update, (os.path.basename(path), row["id"])).rowcount
+            if changed != 1:
+                os.remove(path)
+
+
+def _capture_photo(url, name):
+    data = camera.fetch(url)
+    ext = image_ext(data) if data else None
+    if not ext:
+        return
+    _store_once(name, "photo", lambda row_id: f"{row_id}-foto-{secrets.token_hex(4)}.{ext}", data)
+
+
+def _capture_video(printer, name):
+    host = urlparse(printer).hostname
+    if not host:
+        return
+    picked = creality.pick_video(creality.videos(host), name)
+    if not picked:
+        return
+    data = creality.fetch_video(host, picked.get("videoname"))
+    if not data:
+        return
+    _store_once(name, "video", lambda row_id: f"{row_id}-zeitraffer-{secrets.token_hex(4)}.mp4", data)
+
+
+def capture_due():
+    """Standbild und Zeitraffer speichern, wenn der Drucker den gesendeten Job als fertig meldet. Der Status bleibt."""
+    with db() as con:
+        url = text_setting(con, "camera_url")
+        printer = text_setting(con, "printer_url")
+        key = secret_state(con, "MOONRAKER_API_KEY")[0] if printer else ""
+    if not printer:
+        return
+    seen = moonraker.cached_status(printer, key)
+    name = camera.leaf(seen.get("filename"))
+    if not seen.get("ok") or seen.get("state") != "complete" or not name:
+        return
+    if url:
+        try:
+            _capture_photo(url, name)
+        except Exception:
+            app.logger.exception("Kamera-Standbild fehlgeschlagen")
+    try:
+        _capture_video(printer, name)
+    except Exception:
+        app.logger.exception("Zeitraffer fehlgeschlagen")
+
+
+def run_camera():
+    """Im Web-Worker: fertige Drucke fotografieren und den Zeitraffer holen. Tests rufen capture_due direkt auf."""
+    while True:
+        try:
+            capture_due()
+        except Exception:
+            app.logger.exception("Kamera-Standbild fehlgeschlagen")
+        time.sleep(15)
+
+
+@app.get("/entry/<int:link_id>/camera")
+def order_camera(link_id):
+    """Aktuelles Kamerabild, nur solange der Drucker die Datei dieses Auftrags druckt oder pausiert."""
+    with db() as con:
+        e = get_entry(con, link_id)
+        url = text_setting(con, "camera_url")
+        printer = text_setting(con, "printer_url")
+        key = secret_state(con, "MOONRAKER_API_KEY")[0] if printer else ""
+        wanted = e["print_file"] or ""
+    seen = moonraker.cached_status(printer, key) if printer else {}
+    if (not url or not wanted or not seen.get("ok") or seen.get("state") not in ("printing", "paused")
+            or camera.leaf(seen.get("filename")) != wanted):
+        abort(404)
+    data = camera.fetch(url)
+    if not data:
+        abort(404)
+    ext = image_ext(data) or "jpg"
+    resp = app.response_class(data, mimetype="image/jpeg" if ext == "jpg" else f"image/{ext}")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.get("/video/<name>")
+def order_video(name):
+    """Gespeicherter Zeitraffer. Dieselbe Berechtigung wie das Foto."""
+    with db() as con:
+        e = con.execute("SELECT id FROM links WHERE video = ?", (name,)).fetchone()
+        if not e:
+            abort(404)
+        get_entry(con, e["id"])
+    return send_from_directory(IMAGES, name)
 
 
 @app.post("/entry/<int:link_id>/model")
@@ -2049,6 +2329,9 @@ def settings_page(tab, **extra):
                                datenschutz=text_setting(con, "datenschutz"),
                                ntfy_url=text_setting(con, "ntfy_url"), ntfy_mute=text_setting(con, "ntfy_mute"),
                                ntfy_token=secret_state(con, "NTFY_TOKEN")[1],
+                               printer_url=text_setting(con, "printer_url"),
+                               camera_url=text_setting(con, "camera_url"),
+                               printer_key=secret_state(con, "MOONRAKER_API_KEY")[1],
                                bambuddy_url=text_setting(con, "bambuddy_url"),
                                spoolman_url=text_setting(con, "spoolman_url"),
                                empty_colors={f"c:{r[0]}" for r in con.execute("SELECT id FROM colors WHERE empty")},

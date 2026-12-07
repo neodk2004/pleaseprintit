@@ -6,6 +6,17 @@ All notable changes to PleasePrintit. Versions follow [Semantic Versioning](http
 
 ## [Unreleased]
 
+### Added
+- **Creality K2 via Moonraker:** Under Settings → Printer you enter the printer address (port 4408 on the K2). The queue shows whether it is reachable and what is printing. On an accepted request you send the G-code sliced in Creality Print to the printer and start it. The request status stays “planned”.
+- **CFS slot when starting:** When you send a file you choose the slot (1A–1D) or the spool holder. A G-code with several colours gets one slot per colour. The mapping applies to that print only.
+- **Picture from the K2 camera:** With go2rtc’s JPEG address set, the app saves a still as soon as the printer reports the sent job finished. The request stays “planned”. The person who ordered sees the picture on the request, and it is attached to the “Printed” mail. While that file is printing, the workshop and the person who ordered see a live view.
+- **Timelapse from the printer:** When the printer reports the sent job finished, the app fetches the matching MP4 and shows it on the request. The workshop and the person who ordered can play it. The “Printed” mail still only carries the still.
+
+### Fixed
+- **CFS slot after sending:** After a start the picker showed slot 1A again. The mapping last sent stays on the request and is preselected the next time you send.
+- **CFS slot after choosing the file:** After the G-code was read, the slot picker disappeared. The copy of the template kept the hidden list’s id and was hidden with it.
+- **The CFS slot stays as you chose it:** While a large G-code file was still being read, the page reset the slot to the colour in the G-code. A chosen 1D became 1A again, and the printer used slot A. A slot you pick yourself now stays.
+
 ## [1.13.0] – 2026-12-06
 
 Combines all releases of this day (1.12.0 to 1.13.0).
