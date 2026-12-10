@@ -6,6 +6,9 @@ Alle wichtigen Änderungen an PleasePrintit. Versionen folgen [Semantic Versioni
 
 ## [Unreleased]
 
+### Neu
+- **Mehrere G-code-Dateien je Auftrag:** Die Werkstatt hinterlegt beliebig viele geslicte G-code-Dateien an einem Auftrag (z. B. eine je Druckplatte, bis zu 20), lädt sie herunter, ersetzt sie über den gleichen Dateinamen oder entfernt sie einzeln. Jede Datei wird für sich an den Drucker gesendet und merkt sich ihre eigene Spulenzuordnung im CFS.
+
 ## [1.15.0] – 2026-12-09
 
 ### Neu
