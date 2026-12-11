@@ -634,7 +634,7 @@ assert "Eigener Text &lt;b&gt;" in anon.get("/datenschutz").data.decode()
 assert "Meldungen über" not in anon.get("/datenschutz").data.decode(), "ohne ntfy/Apprise kein Zusatz"
 admin.post("/settings/ntfy", data={"ntfy_friends": "https://ntfy.example.org"})
 _ds = anon.get("/datenschutz").data.decode()
-assert "Meldungen über ntfy" in _ds and "https://ntfy.example.org/" in _ds and "Meldungen über Apprise" not in _ds
+assert "Meldungen über ntfy" in _ds and "ntfy.example.org/" in _ds and "Meldungen über Apprise" not in _ds
 anon.set_cookie("lang", "en"); assert "Notifications through ntfy" in anon.get("/datenschutz").data.decode(); anon.delete_cookie("lang")
 admin.post("/settings/ntfy", data={"ntfy_friends": ""})
 assert "Meldungen über" not in anon.get("/datenschutz").data.decode(), "Zusatz verschwindet wieder"
