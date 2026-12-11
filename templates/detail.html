@@ -109,7 +109,7 @@
   <form method="post" action="{{ url_for('add_comment', link_id=e.id) }}" style="margin-top:var(--s3)">
     <label for="ctext" class="sr-only">{{ _('Nachricht') }}</label>
     <textarea id="ctext" name="text" maxlength="2000" required placeholder="{{ _('z. B. Geht das auch in Schwarz?') }}"></textarea>
-    <button class="btn btn-primary" style="margin-top:var(--s3)">{{ icon('check') }}{{ _('Senden') }}</button>
+    <button class="btn {{ 'btn-soft' if g.admin else 'btn-primary' }}" style="margin-top:var(--s3)">{{ icon('check') }}{{ _('Senden') }}</button>
   </form>
 </section>
 {% endmacro %}
@@ -157,6 +157,41 @@
     {% else %}
       {{ picture(e) }}
     {% endif %}
+    {% if g.admin %}
+    <form class="card status" method="post" action="{{ url_for('set_status', link_id=e.id) }}" style="margin-top:var(--s4)">
+      {% set reject = url_for('set_status', link_id=e.id, status='abgelehnt') %}
+      {% set nxt = {'neu': ['geplant'], 'geplant': ['gedruckt'], 'gedruckt': ['unterwegs', 'zugestellt'], 'unterwegs': ['zugestellt']}.get(e.status, []) %}
+      <p class="label-t">{{ _('Nächster Schritt') }}</p>
+      {% if nxt %}
+      {% if 'unterwegs' in nxt or e.status == 'unterwegs' %}<label style="display:block;margin-bottom:var(--s3)">{{ icon('truck') }} {{ _('Sendungsnummer oder Verfolgungs-Link') }} <small>{{ _('(wird mit „Unterwegs“ per Mail verschickt)') }}</small>
+        <input type="text" name="tracking" maxlength="200" value="{{ e.tracking or '' }}" autocomplete="off"></label>{% endif %}
+      <div class="row" style="flex-wrap:wrap;gap:var(--s3)">
+        {% for s in nxt %}<button class="btn {{ 'btn-primary' if loop.first else '' }}" name="status" value="{{ s }}">{{ icon(STATUS_ICON[s]) }}{{ _('Annehmen') if s == 'geplant' else status_label(s) }}</button>{% endfor %}
+      </div>
+      {% else %}<p class="hint" style="margin:0">{{ icon(STATUS_ICON[e.status]) }} {{ status_label(e.status) }}</p>{% endif %}
+      {% if e.status in ('neu', 'geplant') %}
+      {% set free = e.reason if e.reason and e.reason not in reasons else '' %}
+      <details class="reject-box" style="margin-top:var(--s4)">
+        <summary class="label-t" style="cursor:pointer">{{ icon('x') }} {{ _('Ablehnen') }}</summary>
+        <p class="label-t" style="margin-top:var(--s3)">{{ _('Grund') }} <small>{{ _('(ein Klick genügt)') }}</small></p>
+        <div class="reasons">
+          {% for r in reasons %}<button class="reason-btn" name="reason" value="{{ r }}" formaction="{{ reject }}" title="{{ reason_text(r) }}"
+            aria-pressed="{{ 'true' if e.status == 'abgelehnt' and e.reason == r else 'false' }}">{{ icon('x') }}{{ reason_short(r) }}</button>{% endfor %}
+        </div>
+        <label for="free" style="margin-top:var(--s4)">{{ _('Freitext') }} <small>{{ _('(sieht der Freund genau so)') }}</small></label>
+        <div class="row"><span class="grow"><input id="free" name="free" maxlength="300" value="{{ free }}" placeholder="{{ _('z. B. Lass uns kurz telefonieren') }}"></span>
+          <button class="btn" name="reason" value="" formaction="{{ reject }}">{{ icon('x') }}{{ _('Mit Freitext ablehnen') }}</button></div>
+      </details>
+      {% endif %}
+      <details style="margin-top:var(--s4)">
+        <summary class="hint" style="cursor:pointer">{{ _('Status frei ändern (Korrektur)') }}</summary>
+        <div class="segmented" role="group" aria-label="{{ _('Status') }}" style="margin-top:var(--s3)">
+          {% for s in statuses %}<button name="status" value="{{ s }}" style="--sc:var(--{{ s }});--sb:var(--{{ s }}-bg)"
+            aria-pressed="{{ 'true' if e.status == s else 'false' }}"><span class="dotc">{{ icon(STATUS_ICON[s]) }}</span>{{ status_label(s) }}</button>{% endfor %}
+        </div>
+      </details>
+    </form>
+    {% endif %}
     {% if parts|length > 1 or (g.admin and parts) %}
     <div class="card" style="margin-top:var(--s4)">
       <p class="label-t">{{ icon('file') }} {{ _('3D-Dateien') }}{% if g.admin %} <small>{{ _('(Häkchen: zählt für den Preis)') }}</small>{% endif %}</p>
@@ -200,7 +235,7 @@
       <form method="post" action="{{ url_for('save_gcode', link_id=e.id) }}" enctype="multipart/form-data" style="margin-top:var(--s3)">
         <label>{{ _('G-code-Dateien hinzufügen') }} <input type="file" name="gcode" accept=".gcode,application/octet-stream" multiple required></label>
         <p class="hint">{{ _('Mehrere Dateien möglich, z. B. eine je Druckplatte. Eine Datei mit gleichem Namen wird ersetzt.') }}</p>
-        <button class="btn btn-primary" style="margin-top:var(--s3)">{{ _('Hochladen') }}</button>
+        <button class="btn btn-soft" style="margin-top:var(--s3)">{{ _('Hochladen') }}</button>
       </form>
     </section>
     {% endif %}
@@ -218,7 +253,7 @@
         <p class="label-t mono" style="overflow-wrap:anywhere">{{ gc.name }}</p>
         {% if gc.sent %}<p class="hint">{{ _('Zuletzt gesendet: {when}', when=gc.sent) }}</p>{% endif %}
         {% if cfs and cfs.ok %}<div class="cfs-rows">{{ slot_rows(gc.tools, gc, 'slots', cfs.slots, e.color_hex) }}</div>{% endif %}
-        {% if not cfs or cfs.ok %}<button class="btn btn-primary" style="margin-top:var(--s3)">{{ _('An den Drucker senden') }}</button>{% endif %}
+        {% if not cfs or cfs.ok %}<button class="btn btn-soft" style="margin-top:var(--s3)">{{ _('An den Drucker senden') }}</button>{% endif %}
       </form>
       {% endfor %}
       <form method="post" action="{{ url_for('start_print', link_id=e.id) }}" enctype="multipart/form-data">
@@ -230,45 +265,10 @@
         </div>
         <p class="hint">{{ _('Fach im CFS. Die Zuordnung gilt nur für diesen Druck.') }}</p>
         {% endif %}
-        {% if not cfs or cfs.ok %}<button class="btn btn-primary" style="margin-top:var(--s3)">{{ _('An den Drucker senden') }}</button>{% endif %}
+        {% if not cfs or cfs.ok %}<button class="btn btn-soft" style="margin-top:var(--s3)">{{ _('An den Drucker senden') }}</button>{% endif %}
       </form>
       {% if cfs and cfs.ok %}<script src="{{ url_for('static', filename='cfs.js') }}" defer></script>{% endif %}
     </section>
-    {% endif %}
-    {% if g.admin %}
-    <form class="card status" method="post" action="{{ url_for('set_status', link_id=e.id) }}" style="margin-top:var(--s4)">
-      {% set reject = url_for('set_status', link_id=e.id, status='abgelehnt') %}
-      {% set nxt = {'neu': ['geplant'], 'geplant': ['gedruckt'], 'gedruckt': ['unterwegs', 'zugestellt'], 'unterwegs': ['zugestellt']}.get(e.status, []) %}
-      <p class="label-t">{{ _('Nächster Schritt') }}</p>
-      {% if nxt %}
-      {% if 'unterwegs' in nxt or e.status == 'unterwegs' %}<label style="display:block;margin-bottom:var(--s3)">{{ icon('truck') }} {{ _('Sendungsnummer oder Verfolgungs-Link') }} <small>{{ _('(wird mit „Unterwegs“ per Mail verschickt)') }}</small>
-        <input type="text" name="tracking" maxlength="200" value="{{ e.tracking or '' }}" autocomplete="off"></label>{% endif %}
-      <div class="row" style="flex-wrap:wrap;gap:var(--s3)">
-        {% for s in nxt %}<button class="btn {{ 'btn-primary' if loop.first else '' }}" name="status" value="{{ s }}">{{ icon(STATUS_ICON[s]) }}{{ _('Annehmen') if s == 'geplant' else status_label(s) }}</button>{% endfor %}
-      </div>
-      {% else %}<p class="hint" style="margin:0">{{ icon(STATUS_ICON[e.status]) }} {{ status_label(e.status) }}</p>{% endif %}
-      {% if e.status in ('neu', 'geplant') %}
-      {% set free = e.reason if e.reason and e.reason not in reasons else '' %}
-      <details class="reject-box" style="margin-top:var(--s4)">
-        <summary class="label-t" style="cursor:pointer">{{ icon('x') }} {{ _('Ablehnen') }}</summary>
-        <p class="label-t" style="margin-top:var(--s3)">{{ _('Grund') }} <small>{{ _('(ein Klick genügt)') }}</small></p>
-        <div class="reasons">
-          {% for r in reasons %}<button class="reason-btn" name="reason" value="{{ r }}" formaction="{{ reject }}" title="{{ reason_text(r) }}"
-            aria-pressed="{{ 'true' if e.status == 'abgelehnt' and e.reason == r else 'false' }}">{{ icon('x') }}{{ reason_short(r) }}</button>{% endfor %}
-        </div>
-        <label for="free" style="margin-top:var(--s4)">{{ _('Freitext') }} <small>{{ _('(sieht der Freund genau so)') }}</small></label>
-        <div class="row"><span class="grow"><input id="free" name="free" maxlength="300" value="{{ free }}" placeholder="{{ _('z. B. Lass uns kurz telefonieren') }}"></span>
-          <button class="btn" name="reason" value="" formaction="{{ reject }}">{{ icon('x') }}{{ _('Mit Freitext ablehnen') }}</button></div>
-      </details>
-      {% endif %}
-      <details style="margin-top:var(--s4)">
-        <summary class="hint" style="cursor:pointer">{{ _('Status frei ändern (Korrektur)') }}</summary>
-        <div class="segmented" role="group" aria-label="{{ _('Status') }}" style="margin-top:var(--s3)">
-          {% for s in statuses %}<button name="status" value="{{ s }}" style="--sc:var(--{{ s }});--sb:var(--{{ s }}-bg)"
-            aria-pressed="{{ 'true' if e.status == s else 'false' }}"><span class="dotc">{{ icon(STATUS_ICON[s]) }}</span>{{ status_label(s) }}</button>{% endfor %}
-        </div>
-      </details>
-    </form>
     {% endif %}
     {{ talk() }}
   </div>
@@ -276,7 +276,7 @@
   <aside class="rise" style="--i:2">
     <div class="card">{{ specs() }}
       <div class="actions">
-        {% if g.admin and parts|length == 1 %}<a class="btn btn-primary btn-wide" href="{{ url_for('model_file', link_id=e.id, download=1) }}">{{ icon('download') }}{{ _('Datei herunterladen') }}</a>{% endif %}
+        {% if g.admin and parts|length == 1 %}<a class="btn btn-soft btn-wide" href="{{ url_for('model_file', link_id=e.id, download=1) }}">{{ icon('download') }}{{ _('Datei herunterladen') }}</a>{% endif %}
         {% for name, files in slicers %}
         {% if files|length == 1 %}<a class="btn btn-wide" href="{{ files[0][1] }}">{{ icon('external') }}{{ _('In {name} öffnen', name=name) }}</a>
         {% else %}<details><summary class="btn btn-wide">{{ icon('external') }}{{ _('In {name} öffnen', name=name) }}</summary>

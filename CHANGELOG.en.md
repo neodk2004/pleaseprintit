@@ -6,10 +6,16 @@ All notable changes to PleasePrintit. Versions follow [Semantic Versioning](http
 
 ## [Unreleased]
 
+## [1.16.0] – 2026-12-11
+
 ### Added
 - **Several G-code files per request:** The workshop stores any number of sliced G-code files with a request (e.g. one per build plate, up to 20), downloads them, replaces one by uploading a file with the same name, or removes them one by one. Each file is sent to the printer on its own and remembers its own CFS spool assignment.
+- **Privacy page adapts:** If the workshop uses ntfy (for friends or for itself) or a friend has entered an Apprise address, the privacy page automatically appends a matching paragraph to your own text (German, English, French). A hint appears where it is entered in the profile and in the settings, and the profile text “What is stored” now also names the ntfy topic and the Apprise address.
 
 ### Changed
+- **Statistics:** Empty months are gone. Earlier years appear as one “Total 2025” row, the current year by month. This also applies on the profile.
+- **Interface polish:** On the request page “Next step” sits above the 3D files, only “Accept” is bright orange and secondary actions are muted. Small headings use normal case, the radio buttons in the profile line up, the sign-in page has a wider headline, and the “no notifications” hint is a single line that no longer shows on the profile.
+- **Dependencies:** `apprise` 2.4.0 and `cryptography` 51.0.1 (Dependabot, #36 and #37), checked with `pip-audit`.
 - **Size check on upload:** Models that only fit the print bed when rotated are no longer rejected. 3MF projects from the slicer (Bambu Studio, OrcaSlicer) with several plates are checked plate by plate instead of as one big block. If the whole thing doesn’t fit but each part does on its own, there is only a notice and the workshop decides.
 
 ## [1.15.0] – 2026-12-09
@@ -248,7 +254,8 @@ First self-hosting release.
 - Tests, compose validation and a Docker test run via GitHub Actions, Dependabot for dependencies.
 - MIT license, `SECURITY.md`, issue templates and `AGENTS.md`.
 
-[Unreleased]: https://github.com/neodk2004/pleaseprintit/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/neodk2004/pleaseprintit/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/neodk2004/pleaseprintit/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/neodk2004/pleaseprintit/compare/v1.14.2...v1.15.0
 [1.14.2]: https://github.com/neodk2004/pleaseprintit/compare/v1.13.0...v1.14.2
 [1.13.0]: https://github.com/neodk2004/pleaseprintit/compare/v1.11.3...v1.13.0

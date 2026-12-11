@@ -230,7 +230,7 @@
       {% if ntfy_token in ('db', 'broken') %}<label><input type="checkbox" name="clear_token" value="1"> {{ _('Entfernen') }}</label>{% endif %}</div>
     <div class="field"><label for="ntfy-friends">{{ _('ntfy-Server für deine Freunde (optional)') }}</label>
       <input id="ntfy-friends" type="url" name="ntfy_friends" maxlength="300" value="{{ ntfy_friends }}" placeholder="https://ntfy.sh">
-      <p class="hint">{{ _('Wenn du hier einen Server einträgst, können Freunde in ihrem Profil ein eigenes Thema angeben und bekommen darüber Meldungen zu ihren Aufträgen. Ist es dein eigener Server mit Zugang, gilt dein Zugang auch für sie. Leer = Freunde können ntfy nicht nutzen.') }}</p></div>
+      <p class="hint">{{ _('Wenn du hier einen Server einträgst, können Freunde in ihrem Profil ein eigenes Thema angeben und bekommen darüber Meldungen zu ihren Aufträgen. Ist es dein eigener Server mit Zugang, gilt dein Zugang auch für sie. Leer = Freunde können ntfy nicht nutzen.') }} {{ _('Sobald hier ein Server steht, hängt die Datenschutzseite automatisch einen Absatz dazu an.') }}</p></div>
     <label><input type="checkbox" name="mute" value="1"{% if ntfy_mute %} checked{% endif %}> {{ _('Push-Nachrichten pausieren (Adresse bleibt gespeichert)') }}</label>
     <div class="row" style="margin-top:var(--s3)">
       <button class="btn btn-primary">{{ _('Speichern') }}</button>
@@ -405,6 +405,9 @@
 
     <div class="field" style="margin-top:var(--s5)"><label for="lg-ds">{{ _('Datenschutz') }}</label>
       <textarea id="lg-ds" name="datenschutz" rows="14" maxlength="10000">{{ datenschutz or template }}</textarea>
+      <p class="hint">{{ _('Nutzt jemand ntfy oder Apprise, hängt die Seite dafür automatisch einen Absatz an deinen Text an (siehe Vorschau). Er steht nicht in diesem Feld.') }}</p>
+      {% if privacy_extra %}<details><summary class="hint" style="cursor:pointer">{{ _('Wird automatisch angehängt') }}</summary><p class="legal-text hint">{{ privacy_extra }}</p></details>
+      {% else %}<p class="hint">{{ _('Im Moment nutzt niemand ntfy oder Apprise, also hängt die Seite nichts an.') }}</p>{% endif %}
       {% if not datenschutz %}<p class="hint">{{ _('Noch nicht gespeichert – oben steht die Vorlage. Lies sie einmal durch, pass sie an und speichere.') }}</p>{% else %}
       <p class="hint"><a href="{{ url_for('legal', page='datenschutz') }}" target="_blank">{{ _('Datenschutz ansehen') }} {{ icon('external') }}</a></p>{% endif %}</div>
     <button class="btn btn-primary">{{ _('Speichern') }}</button>

@@ -16,7 +16,7 @@ import threading
 import time
 import urllib.request
 import zlib
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from math import isfinite
@@ -532,7 +532,7 @@ def parse_at(s):
         return None
 
 
-def stats(con, user_id=None, months=12):
+def stats(con, user_id=None):
     """Zahlen für die Statistik: alle Aufträge (Werkstatt) oder nur die einer Person.
     ponytail: rechnet bei jedem Aufruf alles in Python durch; reicht für ein paar tausend Aufträge."""
     sql, args = ("SELECT * FROM links WHERE user_id = ?", (user_id,)) if user_id else ("SELECT * FROM links", ())
@@ -540,19 +540,14 @@ def stats(con, user_id=None, months=12):
     logs = {}
     for lid, s, at in con.execute("SELECT link_id, status, at FROM status_log ORDER BY rowid"):
         logs.setdefault(lid, {})[s] = at   # letzter Eintrag je Status gewinnt
-    y, m = date.today().year, date.today().month
-    keys = []
-    for i in range(months - 1, -1, -1):   # die letzten Monate, ältester zuerst
-        k = y * 12 + m - 1 - i
-        keys.append((k // 12, k % 12 + 1))
-    per = {k: {"in": 0, "out": 0, "g": 0.0, "eur": 0.0} for k in keys}
+    per = defaultdict(lambda: {"in": 0, "out": 0, "g": 0.0, "eur": 0.0})   # (Jahr, Monat), nur mit Aufträgen
     total = {"orders": len(rows), "pieces": 0, "g": 0.0, "eur": None, "status": Counter()}
     waits, fil, col, reasons = [], Counter(), Counter(), Counter()
     for e in rows:
         at = logs.get(e["id"], {})
         start = parse_at(at.get("neu") or e["created"])
         total["status"][e["status"]] += 1
-        if start and (start.year, start.month) in per:
+        if start:
             per[(start.year, start.month)]["in"] += 1
         if e["filament"]:
             fil[e["filament"]] += 1
@@ -570,14 +565,22 @@ def stats(con, user_id=None, months=12):
                 total["eur"] = (total["eur"] or 0) + c[1]
         if done and start:
             waits.append((done - start).total_seconds() / 86400)
-        if done and (done.year, done.month) in per:
+        if done:
             p = per[(done.year, done.month)]
             p["out"] += 1
             if c:
                 p["g"] += c[0]
                 p["eur"] += c[1] or 0
-    top = max([p["in"] for p in per.values()] + [p["out"] for p in per.values()] + [1])
-    return {"total": total, "months": [(f"{mo:02d}/{yr}", per[(yr, mo)]) for yr, mo in keys], "top": top,
+    now, years, months = date.today().year, {}, []
+    for (yr, mo), p in sorted(per.items()):   # frühere Jahre als Summe, das laufende Jahr nach Monaten
+        if yr < now:
+            sums = years.setdefault(yr, dict.fromkeys(p, 0))
+            for k, v in p.items():
+                sums[k] += v
+        else:
+            months.append((f"{mo:02d}/{yr}", p))
+    top = max([max(p["in"], p["out"]) for _label, p in months] + [1])
+    return {"total": total, "years": list(years.items()), "months": months, "top": top,
             "wait": sum(waits) / len(waits) if waits else None, "filaments": fil.most_common(5),
             "colors": col.most_common(5), "reasons": reasons.most_common()}
 
@@ -2346,7 +2349,7 @@ def profile():
 def mine(con):
     """Zahlen fürs Profil: „Für dich gedruckt“ und die eigene Statistik."""
     credit = pay_mode(con) == "credit" and g.user["prepay"]
-    return {"done": printed(con, g.user["id"]), "st": stats(con, g.user["id"], months=6),
+    return {"done": printed(con, g.user["id"]), "st": stats(con, g.user["id"]),
             "tip": text_setting(con, "tip_url"), "credit": credit, "balance": balance(con, g.user["id"]),
             "rows": con.execute("SELECT * FROM ledger WHERE user_id = ? ORDER BY id DESC LIMIT 20",
                                 (g.user["id"],)).fetchall() if credit else []}
@@ -2660,6 +2663,7 @@ def settings_page(tab, **extra):
                                sm_price_down=text_setting(con, "spoolman_price_down"),
                                sm_synced=bool(text_setting(con, "spoolman_synced")),
                                sm_sync_state=text_setting(con, "spoolman_sync_state"),
+                               privacy_extra=privacy_extra(con, g.lang),
                                template=i18n.PRIVACY_TEMPLATES.get(g.lang, DATENSCHUTZ_TEMPLATE), **extra)
 
 
@@ -2772,6 +2776,19 @@ def scramble(data):
     return base64.b64encode(json.dumps(data, ensure_ascii=False).encode()).decode()[::-1]
 
 
+def privacy_extra(con, lang):
+    """Absätze zu ntfy und Apprise, die die Datenschutzseite selbst anhängt, sobald der Weg genutzt wird."""
+    texts = i18n.PRIVACY_EXTRA.get(lang, i18n.PRIVACY_EXTRA["de"])
+    parts = []
+    if server := friends_server(con):
+        parts.append(texts["ntfy"].format(server=server))
+    if text_setting(con, "ntfy_url"):
+        parts.append(texts["ntfy_own"])
+    if con.execute("SELECT 1 FROM users WHERE active = 1 AND apprise_url IS NOT NULL AND apprise_url != '' LIMIT 1").fetchone():
+        parts.append(texts["apprise"])
+    return "\n\n".join(parts)
+
+
 @app.get("/<any(impressum, datenschutz):page>")
 def legal(page):
     with db() as con:
@@ -2779,7 +2796,8 @@ def legal(page):
             data = impressum_data(con)
             ctx = {"blob": scramble(data) if data["imp_name"] else ""}
         else:
-            ctx = {"text": text_setting(con, "datenschutz")}
+            text = text_setting(con, "datenschutz")
+            ctx = {"text": f"{text}\n\n{privacy_extra(con, g.lang)}".strip() if text else ""}
     return render_template("legal.html", title=_(page.capitalize()), page=page, **ctx)
 
 

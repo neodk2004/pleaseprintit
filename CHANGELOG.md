@@ -6,10 +6,16 @@ Alle wichtigen Änderungen an PleasePrintit. Versionen folgen [Semantic Versioni
 
 ## [Unreleased]
 
+## [1.16.0] – 2026-12-11
+
 ### Neu
 - **Mehrere G-code-Dateien je Auftrag:** Die Werkstatt hinterlegt beliebig viele geslicte G-code-Dateien an einem Auftrag (z. B. eine je Druckplatte, bis zu 20), lädt sie herunter, ersetzt sie über den gleichen Dateinamen oder entfernt sie einzeln. Jede Datei wird für sich an den Drucker gesendet und merkt sich ihre eigene Spulenzuordnung im CFS.
+- **Datenschutzseite passt sich an:** Nutzt die Werkstatt ntfy (für Freunde oder für sich) oder hat ein Freund eine Apprise-Adresse eingetragen, hängt die Datenschutzseite automatisch einen passenden Absatz an den eigenen Text an (Deutsch, Englisch, Französisch). Beim Eintragen im Profil und in den Einstellungen steht ein Hinweis dazu, und der Profiltext „Was gespeichert wird“ nennt jetzt auch ntfy-Thema und Apprise-Adresse.
 
 ### Geändert
+- **Statistik:** Leere Monate entfallen. Frühere Jahre erscheinen als eine Zeile „Total 2025“, das laufende Jahr nach Monaten. Das gilt auch im Profil.
+- **Oberfläche nachpoliert:** Auf der Auftragsseite steht „Nächster Schritt“ über den 3D-Dateien, nur „Annehmen“ ist kräftig orange, Nebenaktionen sind gedämpft. Kleine Überschriften sind in normaler Schreibweise, die Auswahlpunkte im Profil stehen bündig, die Anmeldeseite hat eine breitere Überschrift, und der Hinweis „keine Meldungen“ ist eine Zeile und fehlt im Profil.
+- **Abhängigkeiten:** `apprise` 2.4.0 und `cryptography` 51.0.1 (Dependabot, #36 und #37), geprüft mit `pip-audit`.
 - **Größenprüfung beim Hochladen:** Modelle, die nur gedreht aufs Druckbett passen, werden nicht mehr abgelehnt. 3MF-Projekte aus dem Slicer (Bambu Studio, OrcaSlicer) mit mehreren Platten werden Platte für Platte geprüft statt als ein großer Block. Passt das Ganze nicht, aber jedes Teil einzeln, gibt es nur einen Hinweis, und die Werkstatt entscheidet.
 
 ## [1.15.0] – 2026-12-09
@@ -248,7 +254,8 @@ Erste Version zum Selbsthosten.
 - Tests, Compose-Prüfung und Docker-Probestart per GitHub Actions, Dependabot für Abhängigkeiten.
 - MIT-Lizenz, `SECURITY.md`, Issue-Vorlagen und `AGENTS.md`.
 
-[Unreleased]: https://github.com/neodk2004/pleaseprintit/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/neodk2004/pleaseprintit/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/neodk2004/pleaseprintit/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/neodk2004/pleaseprintit/compare/v1.14.2...v1.15.0
 [1.14.2]: https://github.com/neodk2004/pleaseprintit/compare/v1.13.0...v1.14.2
 [1.13.0]: https://github.com/neodk2004/pleaseprintit/compare/v1.11.3...v1.13.0

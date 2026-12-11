@@ -170,7 +170,7 @@ flowchart LR
 - ⚖️ **Faire Grenzen:** standardmäßig höchstens 50 offene Aufträge (einstellbar) und 500 MB 3D-Dateien pro Person.
 - 🌍 **Deutsch, Englisch, Französisch:** Jeder wählt seine Sprache unten auf der Seite oder im Profil. Sie gilt für die ganze App und für die Status-Mails, die immer in der Sprache des Empfängers rausgehen.
 - 📱 **Handy-tauglich:** als App auf dem Startbildschirm installierbar (PWA), mit hellem und dunklem Design.
-- 📄 **Impressum und Datenschutz** direkt in der App, für Adress-Sammler unlesbar.
+- 📄 **Impressum und Datenschutz** direkt in der App, für Adress-Sammler unlesbar. Die Datenschutzseite ergänzt sich selbst, sobald ntfy oder Apprise genutzt werden.
 - 🍓 **Läuft fast überall:** fertiges Image für x86 und ARM64, also auch Raspberry Pi 4/5 mit 64-Bit-System. Rund 50 MB Arbeitsspeicher im Leerlauf, SQLite statt Datenbankserver, HTTPS optional.
 - 💾 **Tägliche Sicherung** mit Prüffunktion, die letzten 14 bleiben liegen.
 - 📦 **Systemsicherung per Knopf:** herunterladen und nach einer Neuinstallation wieder hochladen; 3D-Dateien auf Wunsch auf eigenem Laufwerk.

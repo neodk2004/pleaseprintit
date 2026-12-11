@@ -301,7 +301,7 @@ ben.post("/me", data={"email": ""})
 admin.post(f"/entry/{w_id}/status", data={"status": "neu"})
 assert len(sent) == 2, "nach Löschen der Adresse keine Mails mehr"
 # Freund ohne Benachrichtigungsweg: Hinweis bei ihm, Kennzeichnung in der Freundesliste der Werkstatt
-assert "Du bekommst keine Meldungen" in ben.get("/").data.decode() and "Du bekommst keine Meldungen" in ben.get("/me").data.decode()
+assert "Du bekommst keine Meldungen" in ben.get("/").data.decode() and "Du bekommst keine Meldungen" not in ben.get("/me").data.decode()
 assert "keine Benachrichtigung" in admin.get("/users").data.decode()
 assert "Du bekommst keine Meldungen" not in admin.get("/").data.decode(), "Werkstatt braucht den Hinweis nicht"
 ben.post("/me", data={"email": "ben@example.org"})
@@ -631,6 +631,13 @@ assert json.loads(base64.b64decode(blob[::-1]))["imp_name"] == "Max Muster", "Br
 assert A.text_setting(sqlite3.connect(A.DB), "datenschutz") == "", "unveränderte Vorlage wird nicht veröffentlicht"
 admin.post("/settings/legal", data={"imp_name": "Max Muster", "datenschutz": "Eigener Text <b>"})
 assert "Eigener Text &lt;b&gt;" in anon.get("/datenschutz").data.decode()
+assert "Meldungen über" not in anon.get("/datenschutz").data.decode(), "ohne ntfy/Apprise kein Zusatz"
+admin.post("/settings/ntfy", data={"ntfy_friends": "https://ntfy.example.org"})
+_ds = anon.get("/datenschutz").data.decode()
+assert "Meldungen über ntfy" in _ds and "https://ntfy.example.org/" in _ds and "Meldungen über Apprise" not in _ds
+anon.set_cookie("lang", "en"); assert "Notifications through ntfy" in anon.get("/datenschutz").data.decode(); anon.delete_cookie("lang")
+admin.post("/settings/ntfy", data={"ntfy_friends": ""})
+assert "Meldungen über" not in anon.get("/datenschutz").data.decode(), "Zusatz verschwindet wieder"
 assert 'href="/datenschutz"' in admin.get("/new").data.decode(), "Link in der Fußzeile"
 # --- Kurze Einladungscodes ----------------------------------------------------
 A.FAILS.clear()
@@ -722,12 +729,18 @@ con.commit()
 carl_uid = con.execute("SELECT id FROM users WHERE name = 'carl'").fetchone()[0]
 with A.app.test_request_context("/"):
     with A.db() as db_:
-        st = A.stats(db_, carl_uid, months=6)
+        st = A.stats(db_, carl_uid)
         assert st["total"]["orders"] == 1 and st["total"]["pieces"] == 2
         assert round(st["wait"], 1) == 3.0 and st["filaments"] == [("PETG", 1)]
         assert sum(p["in"] for _l, p in st["months"]) == 1 and st["months"][-1][1]["out"] == 1
         assert st["months"][-1][0] == datetime.now().strftime("%m/%Y"), "neuester Monat zuletzt"
-        assert A.stats(db_, months=13)["months"][0][0] == st["months"][-1][0][:3] + str(datetime.now().year - 1)
+        assert len(st["months"]) == 1 and st["years"] == [], "leere Monate fehlen"
+        db_.execute("UPDATE links SET created = '05.03.2020 10:00' WHERE id = ?", (cid_,))
+        db_.execute("DELETE FROM status_log WHERE link_id = ? AND status = 'neu'", (cid_,))
+        alt = A.stats(db_, carl_uid)
+        assert alt["years"][0][0] == 2020 and alt["years"][0][1]["in"] == 1, "frühere Jahre als Summe"
+        assert [p["in"] for _l, p in alt["months"]] == [0], "Gedruckt zählt im laufenden Jahr"
+        db_.rollback()
         alle = A.stats(db_)
         assert alle["total"]["orders"] == db_.execute("SELECT COUNT(*) FROM links").fetchone()[0]
         assert ("Zu komplex", 1) in alle["reasons"]
