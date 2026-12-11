@@ -16,7 +16,6 @@ Alle wichtigen Änderungen an PleasePrintit. Versionen folgen [Semantic Versioni
 ### Behoben
 - **Vorschaubild ersetzen:** Hat ein Auftrag schon ein Foto vom fertigen Druck, ersetzt die Werkstatt es mit dem neuen Vorschaubild gleich mit. Bisher zeigte der Auftrag weiter das alte Foto.
 - **Vorschaubild ersetzen:** Ein neu hochgeladenes Vorschaubild erscheint sofort, statt dass der Browser weiter das alte aus dem Zwischenspeicher zeigt.
-- **Foto in der Auftragsliste:** Hat ein Auftrag ein Foto vom fertigen Druck, zeigt die Auftragsliste dieses statt des Vorschaubilds.
 - **Nach Updates sofort aktuell:** CSS und Skripte bekommen ihren Stand in die Adresse, deshalb zeigen Browser und installierte App nach einem Update gleich das neue Aussehen statt das alte aus dem Cache.
 - **G-code-Liste:** Die Knöpfe zum Senden, Herunterladen und Entfernen stehen jetzt bündig neben der Fach-Auswahl statt ein Stück darunter, auch im Design „Aurora“.
 

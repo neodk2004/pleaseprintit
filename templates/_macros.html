@@ -11,8 +11,7 @@
   {{ e.filament }} · {{ color_name(e.color) }}</span>{% endmacro %}
 
 {# Kleine Vorschau in der Liste: Bild oder Würfel mit Schichtlinien #}
-{# Liste: Foto vom fertigen Druck vor dem Vorschaubild #}
-{% macro thumb(e) %}{% set pic = e.photo or e.image %}<span class="thumb">{% if pic %}<img src="{{ url_for('image', name=pic) }}" alt="" loading="lazy">{% else %}{{ icon('cube') }}{% endif %}
+{% macro thumb(e) %}<span class="thumb">{% if e.image %}<img src="{{ url_for('image', name=e.image) }}" alt="" loading="lazy">{% else %}{{ icon('cube') }}{% endif %}
   <span class="kind">{{ kind(e)|upper if kind(e) else 'LINK' }}</span></span>{% endmacro %}
 
 {% macro picture(e, cls='picture') %}{% if e.image %}<img class="{{ cls }}" src="{{ url_for('image', name=e.image) }}" alt="{{ _('Vorschau') }}">

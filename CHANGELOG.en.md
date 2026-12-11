@@ -16,7 +16,6 @@ All notable changes to PleasePrintit. Versions follow [Semantic Versioning](http
 ### Fixed
 - **Replace preview image:** If a request already has a photo of the finished print, the workshop now replaces it together with the preview image. Until now the request kept showing the old photo.
 - **Replace preview image:** A newly uploaded preview image shows up right away instead of the browser keeping the old one from its cache.
-- **Photo in the request list:** If a request has a photo of the finished print, the request list shows it instead of the preview image.
 - **Up to date right after updates:** CSS and scripts carry their version in the address, so browsers and the installed app show the new look right after an update instead of the old one from the cache.
 - **G-code list:** The send, download and remove buttons now sit flush with the slot dropdown instead of slightly below it, including in the “Aurora” design.
 
