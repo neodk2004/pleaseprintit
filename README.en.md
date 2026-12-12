@@ -64,6 +64,10 @@ Built for a private circle of a handful up to about 50 people, self-hosted with 
   <a href="https://github.com/neodk2004/pleaseprintit/forks"><img src="https://img.shields.io/github/forks/neodk2004/pleaseprintit?style=social" alt="Forks"></a>
 </p>
 
+<p align="center">
+  <img src="https://repobeats.axiom.co/api/embed/9b0f452afa10ecb07d7a3c37da9e1453b1e60937.svg" alt="Repository activity (Repobeats)" width="100%">
+</p>
+
 ## How it works
 
 ```mermaid

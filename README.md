@@ -64,6 +64,10 @@ Gedacht für den privaten Kreis von einer Handvoll bis etwa 50 Leuten, selbst ge
   <a href="https://github.com/neodk2004/pleaseprintit/forks"><img src="https://img.shields.io/github/forks/neodk2004/pleaseprintit?style=social" alt="Forks"></a>
 </p>
 
+<p align="center">
+  <img src="https://repobeats.axiom.co/api/embed/9b0f452afa10ecb07d7a3c37da9e1453b1e60937.svg" alt="Aktivität des Repos (Repobeats)" width="100%">
+</p>
+
 ## So läuft's ab
 
 ```mermaid
