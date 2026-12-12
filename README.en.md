@@ -41,7 +41,7 @@
 ---
 
 > [!TIP]
-> **More than one printer?** The **[PleasePrintit Farm](https://github.com/neodk2004/pleaseprintit-farm)** edition is currently in **beta**: several printers with their own queues, drag-and-drop assignment and sign-in with OpenID Connect. Testers are welcome, please report feedback as an [issue in the Farm repo](https://github.com/neodk2004/pleaseprintit-farm/issues).
+> **More than one printer?** The **[PleasePrintit Farm](https://github.com/neodk2004/pleaseprintit-farm)** edition is out as **version 1.0**: several printers with their own queues, drag-and-drop assignment and sign-in with OpenID Connect (SSO). Feedback is welcome as an [issue in the Farm repo](https://github.com/neodk2004/pleaseprintit-farm/issues).
 
 If you own a 3D printer, you know the drill: “Could you print this for me?”, plus a link, somewhere between holiday photos and voice messages. **PleasePrintit** collects those requests in one place. Friends sign up through a personal invite link, submit models with filament, color and quantity, and can check the progress of their request at any time. You get a tidy queue with previews and work through it at your own pace.
 
@@ -98,7 +98,7 @@ flowchart LR
 </tr>
 <tr>
 <td align="center" width="33%">🧵<br><b>Spoolman</b><br><sub>Stock, colours, prices</sub></td>
-<td align="center" width="33%">🔄<br><b>Bambuddy</b><br><sub>Colours, prices, stock (experimental)</sub></td>
+<td align="center" width="33%">🔄<br><b>Bambuddy</b><br><sub>Colours, prices, stock</sub></td>
 <td align="center" width="33%">💾<br><b>One-click backup</b><br><sub>Download and restore</sub></td>
 </tr>
 </table>
@@ -143,8 +143,8 @@ flowchart LR
 
 - 📊 **Clear status:** submitted → planned → printed (for shipped requests continuing with on its way → delivered, with a tracking number), or rejected with a reason, shown as a progress bar of hexagons with a filament thread that gets thicker from step to step. Optional e-mail notifications that can be paused anytime. Friends see their position in the queue.
 - 💬 **Questions on a request:** friend and workshop write to each other right on the request, and the other side gets an e-mail. Plus an internal note only you can see.
-- 🔄 **Filaments from Bambuddy (optional, experimental):** sync types, colours, prices per kg and stock from your [Bambuddy](https://wiki.bambuddy.cool) by button or on a schedule; used-up colours disappear and low stock is flagged (**Settings → Connections** and **Filaments**, an API key with “Read Status” is enough). If the currencies differ, the app converts with Frankfurter reference rates.
-- 🧵 **Spoolman (optional, experimental):** import materials (including custom ones such as “PLA Basic”), colours, stock and prices from [Spoolman](https://github.com/Donkie/Spoolman) by button or on a schedule; friends no longer see used-up or removed colours, and renames are followed.
+- 🔄 **Filaments from Bambuddy (optional):** sync types, colours, prices per kg and stock from your [Bambuddy](https://wiki.bambuddy.cool) by button or on a schedule; used-up colours disappear and low stock is flagged (**Settings → Connections** and **Filaments**, an API key with “Read Status” is enough). If the currencies differ, the app converts with Frankfurter reference rates.
+- 🧵 **Spoolman (optional):** import materials (including custom ones such as “PLA Basic”), colours, stock and prices from [Spoolman](https://github.com/Donkie/Spoolman) by button or on a schedule; friends no longer see used-up or removed colours, and renames are followed.
 - 📬 **E-mail or push on new requests:** you're notified as soon as someone submits something or asks a question, by e-mail and/or as a push notification on your phone via [ntfy](https://ntfy.sh) (self-hosted works too, see the [guide](#optional-push-notifications-via-ntfy)).
 - 🔔 **Friends choose their way:** In their profile each friend sets up e-mail, ntfy (the workshop’s server) or Apprise and chooses whether they get every change, only the result or no status notifications. Anyone without a way sees a notice, and you see them in the friends list.
 - 📸 **Photo of the finished print:** your friend sees it on the request and gets it with the “Printed” e-mail. With **“Print again”** they can reorder the same thing in one click.
@@ -201,10 +201,10 @@ There are now three free, self-hosted tools for print requests. They come in dif
 | **💶 Cost and planning** | | | |
 | Material cost | ✅ per request and per friend | ➖ | ➖ |
 | Pay in advance (tick or credit) | ✅ optional, per friend | ➖ | ➖ |
-| Spoolman / Bambuddy | ✅ import by button (experimental) | ➖ | ✅ Spoolman stock, print reports from Bambuddy |
-| Several printers | 🟡 [Farm edition](https://github.com/neodk2004/pleaseprintit-farm) (beta) | ➖ | ✅ with auto-assignment |
+| Spoolman / Bambuddy | ✅ import by button | ➖ | ✅ Spoolman stock, print reports from Bambuddy |
+| Several printers | 🟡 [Farm edition](https://github.com/neodk2004/pleaseprintit-farm) | ➖ | ✅ with auto-assignment |
 | **🔒 Operation** | | | |
-| Sign-in | invite + password | invite, passkeys, SSO | invite, SSO, 2FA |
+| Sign-in | invite + password, SSO in the Farm edition | invite, passkeys, SSO | invite, SSO, 2FA |
 | Backup | ✅ daily, download and restore in the web interface | 🟡 manual, following the guide | ✅ automatic |
 | Raspberry Pi (ARM64) | ✅ | 🟡 x86 only | ✅ |
 | Server needs | **SQLite, ~50 MB RAM** | Postgres, ~1 GB RAM, HTTPS required | SQLite or Postgres |
@@ -213,7 +213,7 @@ There are now three free, self-hosted tools for print requests. They come in dif
 
 <sub>As of November 2026 (Spoolman/Bambuddy and backup: December 2026), based on each project's README. Something wrong? Please open an issue.</sub>
 
-**What PleasePrintit deliberately leaves out:** single sign-on, an API, multiple printers (that is what the Farm beta is for), real payment processing (payment services, bank details). That keeps it small: a handful of Python files you can read in an evening, started with one command.
+**What PleasePrintit deliberately leaves out:** an API, single sign-on and multiple printers (the last two are in the Farm edition), real payment processing (payment services, bank details). That keeps it small: a handful of Python files you can read in an evening, started with one command.
 
 | You … | Then pick |
 |---|---|

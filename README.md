@@ -41,7 +41,7 @@
 ---
 
 > [!TIP]
-> **Mehr als ein Drucker?** Die Edition **[PleasePrintit Farm](https://github.com/neodk2004/pleaseprintit-farm)** läuft gerade als **Beta**: mehrere Drucker mit eigener Warteschlange, Zuweisung per Drag-and-drop und Anmeldung per OpenID Connect. Tester sind willkommen, Rückmeldungen bitte als [Issue im Farm-Repo](https://github.com/neodk2004/pleaseprintit-farm/issues).
+> **Mehr als ein Drucker?** Die Edition **[PleasePrintit Farm](https://github.com/neodk2004/pleaseprintit-farm)** ist als **Version 1.0** erschienen: mehrere Drucker mit eigener Warteschlange, Zuweisung per Drag-and-drop und Anmeldung per OpenID Connect (SSO). Rückmeldungen gern als [Issue im Farm-Repo](https://github.com/neodk2004/pleaseprintit-farm/issues).
 
 Wer einen 3D-Drucker hat, kennt das: „Kannst du mir das mal drucken?“, dazu ein Link, irgendwo zwischen Urlaubsfotos und Sprachnachrichten. **PleasePrintit** sammelt diese Wünsche an einem Ort. Freunde melden sich über einen persönlichen Einladungslink an, reichen Modelle mit Filament, Farbe und Stückzahl ein und sehen jederzeit, wie weit ihr Auftrag ist. Du bekommst eine aufgeräumte Liste mit Vorschau und arbeitest sie in Ruhe ab.
 
@@ -98,7 +98,7 @@ flowchart LR
 </tr>
 <tr>
 <td align="center" width="33%">🧵<br><b>Spoolman</b><br><sub>Bestand, Farben, Preise</sub></td>
-<td align="center" width="33%">🔄<br><b>Bambuddy</b><br><sub>Farben, Preise, Bestand (experimentell)</sub></td>
+<td align="center" width="33%">🔄<br><b>Bambuddy</b><br><sub>Farben, Preise, Bestand</sub></td>
 <td align="center" width="33%">💾<br><b>Sicherung per Knopf</b><br><sub>Herunterladen und wiederherstellen</sub></td>
 </tr>
 </table>
@@ -144,8 +144,8 @@ flowchart LR
 - 📊 **Klarer Status:** Eingereicht → Geplant → Gedruckt (bei Versand weiter Unterwegs → Zugestellt, mit Sendungsnummer), oder Abgelehnt mit Grund, als Ablauf-Leiste mit Sechsecken und einem Filament-Faden, der von Schritt zu Schritt dicker wird. Auf Wunsch per E-Mail, jederzeit pausierbar. Freunde sehen ihren Platz in der Warteschlange.
 - 📦 **Versand mit Sendungsnummer:** Nach „Gedruckt“ folgen **Unterwegs** und **Zugestellt**. Beim Setzen auf „Unterwegs“ trägst du eine Sendungsnummer oder einen Verfolgungs-Link ein, der Freund bekommt ihn in der Mail und sieht ihn im Auftrag und kann die Lieferung selbst verfolgen. Wer abholt, sieht die Schritte nicht.
 - 💬 **Rückfragen am Auftrag:** Freund und Werkstatt schreiben sich direkt am Auftrag, die andere Seite bekommt eine Mail. Dazu eine interne Notiz, die nur du siehst.
-- 🔄 **Filamente aus Bambuddy (optional, experimentell):** Sorten, Farben, Kilopreise und Bestand per Knopf oder im Intervall aus deinem [Bambuddy](https://wiki.bambuddy.cool) abgleichen; leere Farben verschwinden, niedriger Bestand wird markiert (**Einstellungen → Verbindungen** und **Filamente**, API-Schlüssel mit „Read Status“ genügt). Bei anderer Währung rechnet die App mit Referenzkursen von Frankfurter um.
-- 🧵 **Spoolman (optional, experimentell):** Sorten (auch eigene wie „PLA Basic“), Farben, Bestand und Preise per Knopf oder im Intervall aus [Spoolman](https://github.com/Donkie/Spoolman) übernehmen; aufgebrauchte oder entfernte Farben sehen Freunde nicht mehr, Umbenennungen werden nachgezogen.
+- 🔄 **Filamente aus Bambuddy (optional):** Sorten, Farben, Kilopreise und Bestand per Knopf oder im Intervall aus deinem [Bambuddy](https://wiki.bambuddy.cool) abgleichen; leere Farben verschwinden, niedriger Bestand wird markiert (**Einstellungen → Verbindungen** und **Filamente**, API-Schlüssel mit „Read Status“ genügt). Bei anderer Währung rechnet die App mit Referenzkursen von Frankfurter um.
+- 🧵 **Spoolman (optional):** Sorten (auch eigene wie „PLA Basic“), Farben, Bestand und Preise per Knopf oder im Intervall aus [Spoolman](https://github.com/Donkie/Spoolman) übernehmen; aufgebrauchte oder entfernte Farben sehen Freunde nicht mehr, Umbenennungen werden nachgezogen.
 - 📬 **Mail oder Push bei neuem Wunsch:** Du bekommst Bescheid, sobald jemand etwas einreicht oder eine Rückfrage schreibt, per Mail und/oder als Push-Nachricht aufs Handy über [ntfy](https://ntfy.sh) (auch mit eigenem Server, siehe [Anleitung](#optional-push-nachrichten-über-ntfy)).
 - 🔔 **Freunde wählen ihren Weg:** Im Profil richtet jeder Freund E-Mail, ntfy (Server der Werkstatt) oder Apprise ein und wählt, ob er jede Änderung, nur den Abschluss oder keine Status-Meldungen bekommt. Wer keinen Weg hat, sieht einen Hinweis, und du siehst ihn in der Freundesliste.
 - 📸 **Foto vom fertigen Druck:** Der Freund sieht es im Auftrag und bekommt es mit der Mail „Gedruckt“. Mit **„Nochmal drucken“** bestellt er dasselbe mit einem Klick erneut.
@@ -202,10 +202,10 @@ Es gibt inzwischen drei freie, selbst gehostete Tools für Druckwünsche. Sie si
 | **💶 Kosten und Planung** | | | |
 | Materialkosten | ✅ pro Auftrag und pro Freund | ➖ | ➖ |
 | Vorab zahlen (Haken oder Guthaben) | ✅ optional, pro Freund | ➖ | ➖ |
-| Spoolman / Bambuddy | ✅ Import per Knopf (experimentell) | ➖ | ✅ Spoolman-Bestand, Druckmeldungen aus Bambuddy |
-| Mehrere Drucker | 🟡 [Farm-Edition](https://github.com/neodk2004/pleaseprintit-farm) (Beta) | ➖ | ✅ mit Auto-Zuteilung |
+| Spoolman / Bambuddy | ✅ Import per Knopf | ➖ | ✅ Spoolman-Bestand, Druckmeldungen aus Bambuddy |
+| Mehrere Drucker | 🟡 [Farm-Edition](https://github.com/neodk2004/pleaseprintit-farm) | ➖ | ✅ mit Auto-Zuteilung |
 | **🔒 Betrieb** | | | |
-| Anmeldung | Einladung + Passwort | Einladung, Passkeys, SSO | Einladung, SSO, 2FA |
+| Anmeldung | Einladung + Passwort, in der Farm auch SSO | Einladung, Passkeys, SSO | Einladung, SSO, 2FA |
 | Sicherung | ✅ täglich, Download und Wiederherstellen in der Oberfläche | 🟡 von Hand nach Anleitung | ✅ automatisch |
 | Raspberry Pi (ARM64) | ✅ | 🟡 nur x86 | ✅ |
 | Server-Bedarf | **SQLite, ~50 MB RAM** | Postgres, ~1 GB RAM, HTTPS Pflicht | SQLite oder Postgres |
@@ -214,7 +214,7 @@ Es gibt inzwischen drei freie, selbst gehostete Tools für Druckwünsche. Sie si
 
 <sub>Stand November 2026 (Spoolman/Bambuddy und Sicherung: Dezember 2026), nach den Angaben in den READMEs der Projekte. Etwas falsch? Bitte ein Issue aufmachen.</sub>
 
-**Was PleasePrintit bewusst nicht hat:** Single Sign-on, eine Programmierschnittstelle, mehrere Drucker (dafür gibt es die Farm-Beta), echte Bezahlabwicklung (Zahlungsdienste, Bankdaten). Das hält die App klein: wenige Python-Dateien, die man an einem Abend durchgelesen hat, und ein Start mit einem Befehl.
+**Was PleasePrintit bewusst nicht hat:** eine Programmierschnittstelle, Single Sign-on und mehrere Drucker (die beiden letzten gibt es in der Farm), echte Bezahlabwicklung (Zahlungsdienste, Bankdaten). Das hält die App klein: wenige Python-Dateien, die man an einem Abend durchgelesen hat, und ein Start mit einem Befehl.
 
 | Du … | Dann passt |
 |---|---|
