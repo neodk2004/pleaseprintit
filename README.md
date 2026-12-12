@@ -29,11 +29,19 @@
 </p>
 
 <p align="center">
+  <a href="#aktivität">Aktivität</a> ·
   <a href="#so-läufts-ab">So läuft's ab</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#funktionen">Funktionen</a> ·
-  <a href="#welches-tool-passt-zu-dir">Vergleich</a> ·
+  <a href="#welches-tool-passt-zu-dir">Vergleich</a>
+</p>
+<p align="center">
   <a href="docs/HANDBUCH.md">Handbuch</a> ·
   <a href="#starten">Starten</a> ·
+  <a href="#nur-mit-dem-fertigen-image-ohne-git">Fertiges Image</a> ·
+  <a href="#alternative-mit-dockhand">Dockhand</a> ·
+  <a href="#erste-schritte-als-admin">Erste Schritte</a> ·
+  <a href="#update">Update</a> ·
   <a href="#daten-und-sicherung">Sicherung</a> ·
   <a href="#mitmachen">Mitmachen</a>
 </p>
@@ -68,6 +76,8 @@ Gedacht für den privaten Kreis von einer Handvoll bis etwa 50 Leuten, selbst ge
   <img src="https://repobeats.axiom.co/api/embed/9b0f452afa10ecb07d7a3c37da9e1453b1e60937.svg" alt="Aktivität des Repos (Repobeats)" width="100%">
 </p>
 
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
+
 ## So läuft's ab
 
 ```mermaid
@@ -85,6 +95,8 @@ flowchart LR
 | **2** | **Neuer Auftrag:** Link einfügen oder STL, 3MF oder STEP hochladen, Filament, Farbe und Stückzahl wählen | Die Warteschlange mit Vorschau, Gewicht und Kosten ansehen |
 | **3** | Status verfolgen, auf Wunsch per E-Mail | Auftrag planen, drucken, abhaken |
 
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
+
 ## Screenshots
 
 <p align="center">
@@ -96,6 +108,8 @@ flowchart LR
   <img src="docs/foto-nochmal.png" alt="Gedruckter Auftrag mit Foto vom fertigen Druck und Knopf „Nochmal drucken“ im dunklen Design" width="49%">
 </p>
 <p align="center"><sub>Oben links: die Warteschlange der Werkstatt. Oben rechts: ein Auftrag mit 3D-Vorschau. Unten links: Platz in der Warteschlange und Rückfragen. Unten rechts: Foto vom fertigen Druck und „Nochmal drucken“. Alle Namen, Modelle und Fotos sind Demodaten.</sub></p>
+
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
 
 ## Funktionen
 
@@ -199,6 +213,8 @@ flowchart LR
 
 </details>
 
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
+
 ## Welches Tool passt zu dir?
 
 Es gibt inzwischen drei freie, selbst gehostete Tools für Druckwünsche. Sie sind unterschiedlich groß, und jedes hat seinen Platz.
@@ -244,6 +260,8 @@ Es gibt inzwischen drei freie, selbst gehostete Tools für Druckwünsche. Sie si
 | 🏢 hast **einen Drucker im Büro**, willst am Auftrag diskutieren und hast schon SSO | **PrettyPleasePrint** |
 | 🏭 betreibst **mehrere Drucker oder eine kleine Druckfarm** | **STL Quest** |
 
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
+
 ## Starten
 
 Du brauchst Docker mit Compose. Das fertige Image gibt es für x86 und ARM64, es läuft also auch auf einem Raspberry Pi 4/5 mit 64-Bit-System.
@@ -260,6 +278,8 @@ docker compose up -d
 Compose lädt das fertige Image von `ghcr.io/neodk2004/pleaseprintit`. Lieber selbst bauen? Dann `docker compose up -d --build`.
 
 Danach läuft die App unter `http://<dein-rechner>:8080` (anderer Port: `PORT` in der `.env`). Melde dich mit dem Namen **admin** und deinem `ADMIN_PASSWORD` an.
+
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
 
 ## Nur mit dem fertigen Image (ohne Git)
 
@@ -297,6 +317,8 @@ Wer lieber selbst entscheidet, wann ein Update kommt, ersetzt in der `compose.ya
 
 **Update:** `docker compose pull && docker compose up -d`. Die Daten in `./data` bleiben dabei erhalten.
 
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
+
 ## Alternative: mit Dockhand
 
 Ist [Dockhand](https://dockhand.pro) im Einsatz, braucht es kein Terminal:
@@ -321,10 +343,14 @@ Bei dieser Variante liegen die Daten und Sicherungen in Docker-Volumes (`<stack>
 > [!CAUTION]
 > **Volumes beim Löschen des Stacks nicht mitlöschen, sonst sind die Daten weg.**
 
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
+
 ## Erste Schritte als Admin
 
 1. Unter **Einstellungen** dein Druckbett, deine Filamente und das Impressum eintragen.
 2. Unter **Freunde** für jeden Freund auf **Einladungslink erzeugen** klicken und ihm den Link schicken. Ein Link gilt 7 Tage und nur einmal.
+
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
 
 ## Optional: Vorschau für Thingiverse und Cults3D
 
@@ -341,6 +367,8 @@ Printables funktioniert ohne Zusatz. Thingiverse und Cults3D sperren den Abruf i
 
 Die Werte werden **verschlüsselt** gespeichert (der Schlüssel dazu wird aus deinem `SECRET_KEY` abgeleitet) und nie wieder angezeigt. Ein leeres Feld lässt den gespeicherten Wert unverändert, „Entfernen“ löscht ihn. Änderst du den `SECRET_KEY`, musst du die Zugänge neu eingeben. Alternativ setzt du `THINGIVERSE_TOKEN`, `CULTS3D_USER` und `CULTS3D_KEY` in der `.env`, das hat Vorrang. Ohne Zugang bleibt es beim Fallback: Der Freund gibt Titel und Bild beim Einreichen selbst an.
 
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
+
 ## Optional: Push-Nachrichten über ntfy
 
 Statt oder zusätzlich zur Mail schickt PleasePrintit dir eine Push-Nachricht aufs Handy, sobald ein Freund einen Druckwunsch einreicht oder eine Rückfrage schreibt. Das läuft über [ntfy](https://ntfy.sh), entweder über ntfy.sh oder über deinen eigenen ntfy-Server (auch im Heimnetz, z. B. `http://192.168.1.5:8081/druck`). Ein SMTP-Zugang ist dafür nicht nötig.
@@ -352,9 +380,13 @@ Statt oder zusätzlich zur Mail schickt PleasePrintit dir eine Push-Nachricht au
 
 Die Nachricht nennt den Auftrag, Filament und Stückzahl (bei Rückfragen den Text). Ein Tipp darauf öffnet den Auftrag. Mit gesetzter `PUBLIC_URL` zeigt sie auch das App-Symbol. Der Zugang wird wie die Link-Vorschau-Zugänge **verschlüsselt** gespeichert und nie wieder angezeigt. Alternativ setzt du `NTFY_TOKEN` in der `.env`, das hat Vorrang. Mit „Push-Nachrichten pausieren“ bleibt alles gespeichert, es geht aber nichts raus. Ein leeres Adressfeld schaltet ntfy ab.
 
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
+
 ## Von außen erreichbar machen
 
 Stell die App hinter einen Reverse Proxy mit HTTPS, z. B. Nginx Proxy Manager, Caddy oder Traefik, und trag die Adresse als `PUBLIC_URL` in die `.env` ein. Ist der Proxy da, kann der Port in `compose.yaml` auf `127.0.0.1:${PORT:-8080}:8000` beschränkt werden.
+
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
 
 ## Daten und Sicherung
 
@@ -363,6 +395,8 @@ Stell die App hinter einen Reverse Proxy mit HTTPS, z. B. Nginx Proxy Manager, C
 - Sofort sichern: `docker compose run --rm backup python backup.py --once`
 - Sicherung prüfen: `docker compose run --rm backup python backup.py --check /backups/<datei>.tar.gz`
 - Wiederherstellen: App stoppen, Archiv nach `./data` auspacken, App starten.
+
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
 
 ## Update
 
@@ -373,6 +407,8 @@ docker compose up -d
 ```
 
 Wer selbst baut, nimmt stattdessen `git pull && docker compose up -d --build`.
+
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
 
 ## Tests
 
@@ -388,6 +424,8 @@ python test_app.py && python test_models.py && python test_preview.py && python 
 
 Bei jedem Push laufen die Tests, die Prüfung der Compose-Dateien und ein Probestart des Docker-Images auf x86 und ARM64 automatisch über GitHub Actions. Sind alle grün, wird das fertige Image auf ghcr.io aktualisiert. Dependabot meldet einmal pro Woche veraltete Abhängigkeiten.
 
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
+
 ## Mitmachen
 
 - 🐞 **Fehler gefunden oder eine Idee?** Einfach ein [Issue](https://github.com/neodk2004/pleaseprintit/issues) aufmachen, gern auf Deutsch oder Englisch.
@@ -396,6 +434,8 @@ Bei jedem Push laufen die Tests, die Prüfung der Compose-Dateien und ein Probes
 - 📝 **Was ist neu?** Alle Änderungen pro Version stehen in [CHANGELOG.md](CHANGELOG.md).
 - 🤖 **Mit KI-Agenten am Code arbeiten?** Aufbau, Befehle und Regeln stehen in [AGENTS.md](AGENTS.md).
 - ⭐ **Gefällt dir das Projekt?** Ein Stern hilft anderen, es zu finden. Wer mag, gibt auf [Ko-fi](https://ko-fi.com/E8R028M0YO) einen Kaffee aus.
+
+<p align="right"><a href="#readme">↑ Nach oben</a></p>
 
 ## Lizenz
 

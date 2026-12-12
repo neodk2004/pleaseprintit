@@ -29,11 +29,19 @@
 </p>
 
 <p align="center">
+  <a href="#activity">Activity</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#features">Features</a> ·
-  <a href="#which-tool-is-right-for-you">Comparison</a> ·
+  <a href="#which-tool-is-right-for-you">Comparison</a>
+</p>
+<p align="center">
   <a href="docs/MANUAL.md">Manual</a> ·
   <a href="#getting-started">Getting started</a> ·
+  <a href="#prebuilt-image-only-no-git">Prebuilt image</a> ·
+  <a href="#alternative-with-dockhand">Dockhand</a> ·
+  <a href="#first-steps-as-admin">First steps</a> ·
+  <a href="#updating">Updating</a> ·
   <a href="#data-and-backups">Backups</a> ·
   <a href="#contributing">Contributing</a>
 </p>
@@ -68,6 +76,8 @@ Built for a private circle of a handful up to about 50 people, self-hosted with 
   <img src="https://repobeats.axiom.co/api/embed/9b0f452afa10ecb07d7a3c37da9e1453b1e60937.svg" alt="Repository activity (Repobeats)" width="100%">
 </p>
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## How it works
 
 ```mermaid
@@ -85,6 +95,8 @@ flowchart LR
 | **2** | **Neuer Auftrag** (new request): paste a link or upload STL, 3MF or STEP, pick filament, color and quantity | Review the queue with preview, weight and cost |
 | **3** | Follow the status, optionally by e-mail | Plan, print, mark as done |
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## Screenshots
 
 <p align="center">
@@ -96,6 +108,8 @@ flowchart LR
   <img src="docs/foto-nochmal.en.png" alt="A printed request with a photo of the finished print and a “Print again” button in dark mode" width="49%">
 </p>
 <p align="center"><sub>Top left: the print queue. Top right: a request with 3D preview. Bottom left: position in the queue and questions. Bottom right: photo of the finished print and “Print again”. All names, models and photos are demo data. The screenshots show the German interface.</sub></p>
+
+<p align="right"><a href="#readme">↑ Back to top</a></p>
 
 ## Features
 
@@ -198,6 +212,8 @@ flowchart LR
 
 </details>
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## Which tool is right for you?
 
 There are now three free, self-hosted tools for print requests. They come in different sizes, and each has its place.
@@ -243,6 +259,8 @@ There are now three free, self-hosted tools for print requests. They come in dif
 | 🏢 have **one printer in an office**, want to discuss requests and already have SSO | **PrettyPleasePrint** |
 | 🏭 run **several printers or a small print farm** | **STL Quest** |
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## Getting started
 
 You need Docker with Compose. The prebuilt image is available for x86 and ARM64, so it also runs on a Raspberry Pi 4/5 with a 64-bit OS.
@@ -282,6 +300,8 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 | `SMTP_FROM` | no | sender, e.g. `PleasePrintit <print@example.org>` |
 | `NTFY_TOKEN` | no | access token for ntfy push notifications, alternative to the settings ([guide](#optional-push-notifications-via-ntfy)) |
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## Prebuilt image only (no Git)
 
 The image is published as a [GitHub package](https://github.com/neodk2004/pleaseprintit/pkgs/container/pleaseprintit) at `ghcr.io/neodk2004/pleaseprintit`. It is public, no login needed. You don't need the source code, two files are enough:
@@ -318,6 +338,8 @@ If you'd rather decide yourself when to update, replace both `:latest` in `compo
 
 **Update:** `docker compose pull && docker compose up -d`. Your data in `./data` is kept.
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## Alternative: with Dockhand
 
 If you use [Dockhand](https://dockhand.pro), no terminal is needed:
@@ -342,10 +364,14 @@ With this variant, data and backups live in Docker volumes (`<stack>_data`, `<st
 > [!CAUTION]
 > **Do not delete the volumes when removing the stack, or your data is gone.**
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## First steps as admin
 
 1. Under **Einstellungen** (settings), enter your build plate size, your filaments and colors, and the legal notice.
 2. Under **Freunde** (friends), click **Einladungslink erzeugen** (create invite link) for each friend and send them the link. A link is valid for 7 days and can be used once.
+
+<p align="right"><a href="#readme">↑ Back to top</a></p>
 
 ## Optional: preview for Thingiverse and Cults3D
 
@@ -362,6 +388,8 @@ Printables works without any extra setup. Thingiverse and Cults3D block fetching
 
 The values are stored **encrypted** (the key is derived from your `SECRET_KEY`) and never shown again. An empty field keeps the stored value, “Entfernen” (remove) deletes it. If you change `SECRET_KEY`, enter the access again. Alternatively set `THINGIVERSE_TOKEN`, `CULTS3D_USER` and `CULTS3D_KEY` in `.env`, which takes precedence. Without access it stays at the fallback: your friend enters title and image when submitting.
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## Optional: push notifications via ntfy
 
 Instead of or in addition to e-mail, PleasePrintit sends a push notification to your phone whenever a friend submits a print request or asks a question. This uses [ntfy](https://ntfy.sh), either ntfy.sh or your own ntfy server (also on your home network, e.g. `http://192.168.1.5:8081/print`). No SMTP access is needed for this.
@@ -373,6 +401,8 @@ Instead of or in addition to e-mail, PleasePrintit sends a push notification to 
 
 The notification names the request, filament and quantity (for questions, the text). Tapping it opens the request. With `PUBLIC_URL` set it also shows the app icon. Like the link preview access, the token is stored **encrypted** and never shown again. Alternatively set `NTFY_TOKEN` in `.env`, which takes precedence. “Pause push notifications” keeps everything saved but sends nothing. An empty address turns ntfy off.
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## How it works for your friends
 
 1. Open the personal invite link and choose a name and a password (at least 8 characters).
@@ -380,9 +410,13 @@ The notification names the request, filament and quantity (for questions, the te
 3. Follow the status: **Eingereicht** (submitted) → **Geplant** (planned) → **Gedruckt** (printed), or **Abgelehnt** (rejected) with a reason.
 4. Optional: add an e-mail address under **Profil** (profile) to get status updates and to be able to reset a forgotten password.
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## Making it reachable from the internet
 
 Put the app behind a reverse proxy with HTTPS, e.g. Nginx Proxy Manager, Caddy or Traefik, and set the address as `PUBLIC_URL` in `.env`. Once the proxy is in place, you can restrict the port in `compose.yaml` to `127.0.0.1:${PORT:-8080}:8000`.
+
+<p align="right"><a href="#readme">↑ Back to top</a></p>
 
 ## Data and backups
 
@@ -391,6 +425,8 @@ Put the app behind a reverse proxy with HTTPS, e.g. Nginx Proxy Manager, Caddy o
 - Back up now: `docker compose run --rm backup python backup.py --once`
 - Verify a backup: `docker compose run --rm backup python backup.py --check /backups/<file>.tar.gz`
 - Restore: stop the app, extract the archive into `./data`, start the app.
+
+<p align="right"><a href="#readme">↑ Back to top</a></p>
 
 ## Updating
 
@@ -401,6 +437,8 @@ docker compose up -d
 ```
 
 If you build it yourself, use `git pull && docker compose up -d --build` instead.
+
+<p align="right"><a href="#readme">↑ Back to top</a></p>
 
 ## Tests
 
@@ -416,6 +454,8 @@ python test_app.py && python test_models.py && python test_preview.py && python 
 
 Every push runs the tests, validates the compose files and test-starts the Docker image on x86 and ARM64 via GitHub Actions. When everything is green, the prebuilt image on ghcr.io is updated. Dependabot checks for outdated dependencies once a week.
 
+<p align="right"><a href="#readme">↑ Back to top</a></p>
+
 ## Contributing
 
 - 🐞 **Found a bug or have an idea?** Just open an [issue](https://github.com/neodk2004/pleaseprintit/issues), in English or German.
@@ -424,6 +464,8 @@ Every push runs the tests, validates the compose files and test-starts the Docke
 - 📝 **What's new?** All changes per version are listed in [CHANGELOG.en.md](CHANGELOG.en.md).
 - 🤖 **Working on the code with an AI agent?** Layout, commands and conventions are in [AGENTS.md](AGENTS.md).
 - ⭐ **Like the project?** A star helps others find it. If you want, buy me a coffee on [Ko-fi](https://ko-fi.com/E8R028M0YO).
+
+<p align="right"><a href="#readme">↑ Back to top</a></p>
 
 ## License
 
