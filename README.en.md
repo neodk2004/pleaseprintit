@@ -13,16 +13,19 @@
 
 <p align="center">
   <a href="https://github.com/neodk2004/pleaseprintit/actions/workflows/ci.yml"><img src="https://github.com/neodk2004/pleaseprintit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white" alt="Python 3.13">
-  <img src="https://img.shields.io/badge/Flask-3.1-000000?logo=flask&logoColor=white" alt="Flask 3.1">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose">
-  <img src="https://img.shields.io/badge/Dockhand-ready-e8620f" alt="Dockhand ready">
   <img src="https://img.shields.io/badge/Raspberry%20Pi-ARM64-C51A4A?logo=raspberrypi&logoColor=white" alt="Runs on Raspberry Pi (ARM64)">
-  <img src="https://img.shields.io/badge/UI-DE%20%C2%B7%20EN%20%C2%B7%20FR-e8620f" alt="UI languages: German, English, French">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT"></a>
 </p>
 <p align="center">
   <a href="https://ko-fi.com/E8R028M0YO"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/hero-en-dark.png">
+    <img src="docs/hero-en-light.png" alt="Queue, order with 3D preview and phone view of PleasePrintit" width="100%">
+  </picture>
 </p>
 
 <p align="center">
@@ -31,10 +34,7 @@
   <a href="#which-tool-is-right-for-you">Comparison</a> ·
   <a href="docs/MANUAL.md">Manual</a> ·
   <a href="#getting-started">Getting started</a> ·
-  <a href="#prebuilt-image-only-no-git">Prebuilt image</a> ·
-  <a href="#alternative-with-dockhand">Dockhand</a> ·
   <a href="#data-and-backups">Backups</a> ·
-  <a href="#activity">Activity</a> ·
   <a href="#contributing">Contributing</a>
 </p>
 
@@ -48,16 +48,6 @@ If you own a 3D printer, you know the drill: “Could you print this for me?”,
 Built for a private circle of a handful up to about 50 people, self-hosted with Docker, no cloud, no tracking.
 
 > **Note:** The app speaks **German, English and French** – everyone picks their language at the bottom of the page or in their profile. Menu names in this guide are given in German with the English meaning in brackets.
-
-<p align="center">
-  <img src="docs/auftraege.en.png" alt="Print queue with status, filament, weight and material cost" width="49%">
-  <img src="docs/auftrag-3d.en.png" alt="Print request with rotatable 3D preview, progress and cost estimate in dark mode" width="49%">
-</p>
-<p align="center">
-  <img src="docs/rueckfragen.en.png" alt="A request as a friend sees it, with the position in the queue and questions to the workshop" width="49%">
-  <img src="docs/foto-nochmal.en.png" alt="A printed request with a photo of the finished print and a “Print again” button in dark mode" width="49%">
-</p>
-<p align="center"><sub>Top left: the print queue. Top right: a request with 3D preview. Bottom left: position in the queue and questions. Bottom right: photo of the finished print and “Print again”. All names, models and photos are demo data. The screenshots show the German interface.</sub></p>
 
 ## How it works
 
@@ -75,6 +65,18 @@ flowchart LR
 | **1** | Open the invite link, choose a name and password | Create an invite link under **Freunde** (friends) and send it |
 | **2** | **Neuer Auftrag** (new request): paste a link or upload STL, 3MF or STEP, pick filament, color and quantity | Review the queue with preview, weight and cost |
 | **3** | Follow the status, optionally by e-mail | Plan, print, mark as done |
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/auftraege.en.png" alt="Print queue with status, filament, weight and material cost" width="49%">
+  <img src="docs/auftrag-3d.en.png" alt="Print request with rotatable 3D preview, progress and cost estimate in dark mode" width="49%">
+</p>
+<p align="center">
+  <img src="docs/rueckfragen.en.png" alt="A request as a friend sees it, with the position in the queue and questions to the workshop" width="49%">
+  <img src="docs/foto-nochmal.en.png" alt="A printed request with a photo of the finished print and a “Print again” button in dark mode" width="49%">
+</p>
+<p align="center"><sub>Top left: the print queue. Top right: a request with 3D preview. Bottom left: position in the queue and questions. Bottom right: photo of the finished print and “Print again”. All names, models and photos are demo data. The screenshots show the German interface.</sub></p>
 
 ## Features
 
