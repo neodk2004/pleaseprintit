@@ -219,6 +219,7 @@ Es gibt inzwischen drei freie, selbst gehostete Tools für Druckwünsche. Sie si
 | Du … | Dann passt |
 |---|---|
 | 🧑‍🤝‍🧑 druckst für **Freunde und Familie** und willst wissen, was es kostet | **PleasePrintit** |
+| 🖨️ druckst für Freunde auf **mehreren Druckern**, willst Aufträge verteilen und hast schon SSO | **[PleasePrintit Farm](https://github.com/neodk2004/pleaseprintit-farm)** |
 | 🏢 hast **einen Drucker im Büro**, willst am Auftrag diskutieren und hast schon SSO | **PrettyPleasePrint** |
 | 🏭 betreibst **mehrere Drucker oder eine kleine Druckfarm** | **STL Quest** |
 

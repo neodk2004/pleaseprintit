@@ -218,6 +218,7 @@ There are now three free, self-hosted tools for print requests. They come in dif
 | You … | Then pick |
 |---|---|
 | 🧑‍🤝‍🧑 print for **friends and family** and want to know what it costs | **PleasePrintit** |
+| 🖨️ print for friends on **several printers**, want to spread requests over them and already have SSO | **[PleasePrintit Farm](https://github.com/neodk2004/pleaseprintit-farm)** |
 | 🏢 have **one printer in an office**, want to discuss requests and already have SSO | **PrettyPleasePrint** |
 | 🏭 run **several printers or a small print farm** | **STL Quest** |
 
