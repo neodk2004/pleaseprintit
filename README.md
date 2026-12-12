@@ -49,6 +49,21 @@ Gedacht für den privaten Kreis von einer Handvoll bis etwa 50 Leuten, selbst ge
 
 > **In English:** PleasePrintit is a self-hosted **3D print request queue** for people who own a 3D printer and keep getting “can you print this for me?” messages. Friends join via invite link and submit print requests from Printables, MakerWorld or Thingiverse links or their own STL/3MF files, pick filament and color, and track the status (submitted → planned → printed). You get a sorted queue with an in-browser 3D model viewer, build-plate fit check, filament weight and cost estimate, e-mail notifications and daily backups. Runs as a hardened Docker container (Flask, SQLite, three.js) with a prebuilt multi-arch image (amd64 and arm64, so a Raspberry Pi works too) and deploys with Docker Compose or Dockhand. The user interface is available in German, English and French. **→ [Full English guide](README.en.md)**
 
+## Aktivität
+
+<p align="center">
+  <a href="https://github.com/neodk2004/pleaseprintit/commits/main"><img src="https://img.shields.io/github/last-commit/neodk2004/pleaseprintit?label=letzter%20Commit&color=e8620f" alt="Letzter Commit"></a>
+  <a href="https://github.com/neodk2004/pleaseprintit/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/m/neodk2004/pleaseprintit?label=Commits%20pro%20Monat&color=e8620f" alt="Commits pro Monat"></a>
+  <a href="https://github.com/neodk2004/pleaseprintit/issues"><img src="https://img.shields.io/github/issues/neodk2004/pleaseprintit?label=offene%20Issues" alt="Offene Issues"></a>
+  <a href="https://github.com/neodk2004/pleaseprintit/pulls"><img src="https://img.shields.io/github/issues-pr/neodk2004/pleaseprintit?label=offene%20PRs" alt="Offene Pull Requests"></a>
+  <img src="https://img.shields.io/github/repo-size/neodk2004/pleaseprintit?label=Gr%C3%B6%C3%9Fe" alt="Größe des Repos">
+</p>
+<p align="center">
+  <a href="https://github.com/neodk2004/pleaseprintit/stargazers"><img src="https://img.shields.io/github/stars/neodk2004/pleaseprintit?style=social" alt="GitHub-Sterne"></a>
+  <a href="https://github.com/neodk2004/pleaseprintit/watchers"><img src="https://img.shields.io/github/watchers/neodk2004/pleaseprintit?style=social" alt="Beobachter"></a>
+  <a href="https://github.com/neodk2004/pleaseprintit/forks"><img src="https://img.shields.io/github/forks/neodk2004/pleaseprintit?style=social" alt="Forks"></a>
+</p>
+
 ## So läuft's ab
 
 ```mermaid
@@ -368,21 +383,6 @@ python test_app.py && python test_models.py && python test_preview.py && python 
 </details>
 
 Bei jedem Push laufen die Tests, die Prüfung der Compose-Dateien und ein Probestart des Docker-Images auf x86 und ARM64 automatisch über GitHub Actions. Sind alle grün, wird das fertige Image auf ghcr.io aktualisiert. Dependabot meldet einmal pro Woche veraltete Abhängigkeiten.
-
-## Aktivität
-
-<p align="center">
-  <a href="https://github.com/neodk2004/pleaseprintit/commits/main"><img src="https://img.shields.io/github/last-commit/neodk2004/pleaseprintit?label=letzter%20Commit&color=e8620f" alt="Letzter Commit"></a>
-  <a href="https://github.com/neodk2004/pleaseprintit/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/m/neodk2004/pleaseprintit?label=Commits%20pro%20Monat&color=e8620f" alt="Commits pro Monat"></a>
-  <a href="https://github.com/neodk2004/pleaseprintit/issues"><img src="https://img.shields.io/github/issues/neodk2004/pleaseprintit?label=offene%20Issues" alt="Offene Issues"></a>
-  <a href="https://github.com/neodk2004/pleaseprintit/pulls"><img src="https://img.shields.io/github/issues-pr/neodk2004/pleaseprintit?label=offene%20PRs" alt="Offene Pull Requests"></a>
-  <img src="https://img.shields.io/github/repo-size/neodk2004/pleaseprintit?label=Gr%C3%B6%C3%9Fe" alt="Größe des Repos">
-</p>
-<p align="center">
-  <a href="https://github.com/neodk2004/pleaseprintit/stargazers"><img src="https://img.shields.io/github/stars/neodk2004/pleaseprintit?style=social" alt="GitHub-Sterne"></a>
-  <a href="https://github.com/neodk2004/pleaseprintit/watchers"><img src="https://img.shields.io/github/watchers/neodk2004/pleaseprintit?style=social" alt="Beobachter"></a>
-  <a href="https://github.com/neodk2004/pleaseprintit/forks"><img src="https://img.shields.io/github/forks/neodk2004/pleaseprintit?style=social" alt="Forks"></a>
-</p>
 
 ## Mitmachen
 

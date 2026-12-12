@@ -49,6 +49,21 @@ Built for a private circle of a handful up to about 50 people, self-hosted with 
 
 > **Note:** The app speaks **German, English and French** – everyone picks their language at the bottom of the page or in their profile. Menu names in this guide are given in German with the English meaning in brackets.
 
+## Activity
+
+<p align="center">
+  <a href="https://github.com/neodk2004/pleaseprintit/commits/main"><img src="https://img.shields.io/github/last-commit/neodk2004/pleaseprintit?color=e8620f" alt="Last commit"></a>
+  <a href="https://github.com/neodk2004/pleaseprintit/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/m/neodk2004/pleaseprintit?color=e8620f" alt="Commits per month"></a>
+  <a href="https://github.com/neodk2004/pleaseprintit/issues"><img src="https://img.shields.io/github/issues/neodk2004/pleaseprintit" alt="Open issues"></a>
+  <a href="https://github.com/neodk2004/pleaseprintit/pulls"><img src="https://img.shields.io/github/issues-pr/neodk2004/pleaseprintit" alt="Open pull requests"></a>
+  <img src="https://img.shields.io/github/repo-size/neodk2004/pleaseprintit" alt="Repository size">
+</p>
+<p align="center">
+  <a href="https://github.com/neodk2004/pleaseprintit/stargazers"><img src="https://img.shields.io/github/stars/neodk2004/pleaseprintit?style=social" alt="GitHub stars"></a>
+  <a href="https://github.com/neodk2004/pleaseprintit/watchers"><img src="https://img.shields.io/github/watchers/neodk2004/pleaseprintit?style=social" alt="Watchers"></a>
+  <a href="https://github.com/neodk2004/pleaseprintit/forks"><img src="https://img.shields.io/github/forks/neodk2004/pleaseprintit?style=social" alt="Forks"></a>
+</p>
+
 ## How it works
 
 ```mermaid
@@ -396,21 +411,6 @@ python test_app.py && python test_models.py && python test_preview.py && python 
 </details>
 
 Every push runs the tests, validates the compose files and test-starts the Docker image on x86 and ARM64 via GitHub Actions. When everything is green, the prebuilt image on ghcr.io is updated. Dependabot checks for outdated dependencies once a week.
-
-## Activity
-
-<p align="center">
-  <a href="https://github.com/neodk2004/pleaseprintit/commits/main"><img src="https://img.shields.io/github/last-commit/neodk2004/pleaseprintit?color=e8620f" alt="Last commit"></a>
-  <a href="https://github.com/neodk2004/pleaseprintit/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/m/neodk2004/pleaseprintit?color=e8620f" alt="Commits per month"></a>
-  <a href="https://github.com/neodk2004/pleaseprintit/issues"><img src="https://img.shields.io/github/issues/neodk2004/pleaseprintit" alt="Open issues"></a>
-  <a href="https://github.com/neodk2004/pleaseprintit/pulls"><img src="https://img.shields.io/github/issues-pr/neodk2004/pleaseprintit" alt="Open pull requests"></a>
-  <img src="https://img.shields.io/github/repo-size/neodk2004/pleaseprintit" alt="Repository size">
-</p>
-<p align="center">
-  <a href="https://github.com/neodk2004/pleaseprintit/stargazers"><img src="https://img.shields.io/github/stars/neodk2004/pleaseprintit?style=social" alt="GitHub stars"></a>
-  <a href="https://github.com/neodk2004/pleaseprintit/watchers"><img src="https://img.shields.io/github/watchers/neodk2004/pleaseprintit?style=social" alt="Watchers"></a>
-  <a href="https://github.com/neodk2004/pleaseprintit/forks"><img src="https://img.shields.io/github/forks/neodk2004/pleaseprintit?style=social" alt="Forks"></a>
-</p>
 
 ## Contributing
 
